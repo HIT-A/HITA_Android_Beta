@@ -37,3 +37,7 @@
 ```
 
 反馈内容对外公开。截图和日志请先脱敏，遮住姓名、学号、二维码、网址参数和个人课表等信息。请勿上传密码、验证码、Cookie 或令牌。
+
+## 维护者资料
+
+[公测更新清单](update.json) · [字段说明与停发规则](docs/manifest.md) · [JSON Schema](docs/update.schema.json)

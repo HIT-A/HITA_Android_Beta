@@ -1,0 +1,23 @@
+# 安装包和校验文件只作为 Release 附件上传
+*.apk
+*.apk.*
+*.aab
+*.apks
+*.idsig
+SHA256SUMS.txt
+/dist/
+
+# 本地环境、签名材料和 Python 缓存
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+*.pem
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
