@@ -42,4 +42,4 @@
 
 [公测更新清单](update.json) · [字段说明与停发规则](docs/manifest.md) · [JSON Schema](docs/update.schema.json)
 
-在仓库根目录运行 `python -m tools.check_manifest` 可以离线检查清单。详细用法见[本地检查](docs/manifest.md#本地检查)。发布前请再做 [APK 离线验收](docs/apk.md)，核对实际文件、版本和签名。
+在仓库根目录运行 `python -m tools.check_manifest` 可以离线检查清单。详细用法见[本地检查](docs/manifest.md#本地检查)。准备公测时按[预发布核验流程](docs/release.md)生成候选清单，其中包含 [APK 离线验收](docs/apk.md)。
