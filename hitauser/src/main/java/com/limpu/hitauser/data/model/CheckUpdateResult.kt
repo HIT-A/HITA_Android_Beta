@@ -1,6 +1,6 @@
 package com.limpu.hitauser.data.model
 
-class CheckUpdateResult {
+open class CheckUpdateResult {
     var shouldUpdate: Boolean = false
     var latestVersionCode: Long = 0
     var latestVersionName: String = ""

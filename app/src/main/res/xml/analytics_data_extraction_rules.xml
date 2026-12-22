@@ -5,6 +5,7 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="sharedpref" path="update_subscription.xml" />
         <exclude domain="sharedpref" path="local_eas_token.xml" />
         <exclude domain="sharedpref" path="local_eas_token_secure_v2.xml" />
         <exclude domain="sharedpref" path="local_eas_token_secure_v2_fallback.xml" />
@@ -26,6 +27,7 @@
         <exclude domain="root" path="app_webview/" />
     </cloud-backup>
     <device-transfer>
+        <exclude domain="sharedpref" path="update_subscription.xml" />
         <exclude domain="sharedpref" path="local_eas_token.xml" />
         <exclude domain="sharedpref" path="local_eas_token_secure_v2.xml" />
         <exclude domain="sharedpref" path="local_eas_token_secure_v2_fallback.xml" />

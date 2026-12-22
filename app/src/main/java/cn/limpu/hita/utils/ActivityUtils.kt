@@ -26,6 +26,9 @@ import cn.limpu.hita.R
 import cn.limpu.hita.update.ApkInstallLauncher
 import cn.limpu.hita.update.ApkInstallReceiver
 import cn.limpu.hita.update.InstallPermissionGate
+import cn.limpu.hita.update.BetaInstaller
+import cn.limpu.hita.data.repository.BetaSubscription
+import cn.limpu.hita.data.repository.BetaUpdate
 import cn.limpu.hita.data.model.eas.EASToken
 import cn.limpu.hita.data.repository.EASRepository
 import cn.limpu.hita.data.source.preference.EasPreferenceSource
@@ -416,13 +419,17 @@ object ActivityUtils {
         }
     }
 
+    private fun CheckUpdateResult.canPresent(activity: AppCompatActivity) =
+        this !is BetaUpdate || BetaSubscription.current(activity) == consent
+
     fun showUpdateNotificationForce(
         cr: CheckUpdateResult,
         activity: AppCompatActivity,
         gate: InstallPermissionGate,
     ) {
+        if (!cr.canPresent(activity)) return
         PopUpUpdate().setText(buildUpdateMarkdown(activity, cr))
-            .setTitle(R.string.new_version_available)
+            .setTitle(if (cr is BetaUpdate) R.string.beta_new_version else R.string.new_version_available)
             .setShowSkipButton(false)
             .setOnActionListener(object : PopUpUpdate.OnActionListener {
                 override fun onConfirm() {
@@ -439,14 +446,15 @@ object ActivityUtils {
         activity: AppCompatActivity,
         gate: InstallPermissionGate,
     ) {
-       val preference: SharedPreferences =
+        if (!cr.canPresent(activity)) return
+        val preference: SharedPreferences =
             activity.application.getSharedPreferences(UPDATE_SKIP_PREF, Context.MODE_PRIVATE)
         val versionKey = cr.latestVersionCode.toString()
         if(preference.getBoolean(versionKey,false)) return
         val dismissedAt = preference.getLong(UPDATE_DISMISSED_PREFIX + versionKey, 0L)
         if (System.currentTimeMillis() - dismissedAt < UPDATE_DISMISS_COOLDOWN_MS) return
         PopUpUpdate().setText(buildUpdateMarkdown(activity, cr))
-            .setTitle(R.string.new_version_available)
+            .setTitle(if (cr is BetaUpdate) R.string.beta_new_version else R.string.new_version_available)
             .setOnActionListener(object : PopUpUpdate.OnActionListener {
                 override fun onConfirm() {
                     downloadAndInstall(activity, cr, gate)
@@ -499,6 +507,17 @@ object ActivityUtils {
     ) {
         if (isDownloading) {
             Toast.makeText(activity, R.string.download_already_in_progress, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (cr is BetaUpdate) {
+            if (!cr.canPresent(activity)) {
+                Toast.makeText(activity, R.string.beta_unavailable, Toast.LENGTH_LONG).show()
+            } else if (!ApkInstallLauncher.canInstallPackages(activity)) {
+                showInstallPermissionDialog(activity, cr, gate)
+            } else {
+                isDownloading = true
+                BetaInstaller.start(activity, cr) { isDownloading = false }
+            }
             return
         }
         // 先按下载目标分流：没有 APK 资产的发布只把网页交给浏览器，

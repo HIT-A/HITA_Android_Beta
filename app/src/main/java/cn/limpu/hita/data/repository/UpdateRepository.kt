@@ -1,209 +1,72 @@
 package cn.limpu.hita.data.repository
 
+import android.content.Context
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
-import javax.inject.Inject
-import androidx.lifecycle.map
-import com.limpu.component.data.DataState
+import cn.limpu.hita.BuildConfig
 import cn.limpu.hita.data.model.GitHubRelease
 import cn.limpu.hita.data.model.ReleaseHistoryItem
 import cn.limpu.hita.data.source.web.GitHubWebSource
+import com.limpu.component.data.DataState
 import com.limpu.hitauser.data.model.CheckUpdateResult
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class UpdateRepository @Inject constructor(
-    private val githubWebSource: GitHubWebSource
+    githubWebSource: GitHubWebSource,
+    @ApplicationContext private val context: Context,
 ) {
-    fun getReleaseHistory(
-        updateUrl: String,
-        allowPrerelease: Boolean,
-        limit: Int = 10
-    ): LiveData<DataState<List<ReleaseHistoryItem>>> {
-        val repo = parseGitHubRepo(updateUrl)
-            ?: return MutableLiveData(DataState(DataState.STATE.NOT_AVAILABLE))
-        return githubWebSource.listReleases(repo.owner, repo.repo).map { state ->
-            if (state.state != DataState.STATE.SUCCESS) {
-                return@map DataState(state.state)
-            }
-            val releases = state.data ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-            val items = releases
-                .asSequence()
-                .filter { it.draft != true && (allowPrerelease || it.prerelease != true) }
-                .mapNotNull { release ->
-                    val version = ParsedVersion.parse(release.tagName ?: release.name)
-                        ?: return@mapNotNull null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val stable = SharedRequest<Unit, List<GitHubRelease>>(scope) { githubWebSource.listReleases() }
+    private val checks = SharedRequest<CheckKey, DataState<CheckUpdateResult>>(scope) { key ->
+        UpdatePolicy.check(
+            BuildConfig.VERSION_NAME, key.code, key.consent,
+            currentConsent = { BetaSubscription.current(context) },
+            stable = { stable.await(Unit) },
+            beta = BetaFeed::check,
+        )
+    }
+
+    private data class CheckKey(val code: Long, val consent: String?)
+
+    fun checkUpdate(versionCode: Long): LiveData<DataState<CheckUpdateResult>> {
+        val key = CheckKey(versionCode, BetaSubscription.current(context))
+        val result = MutableLiveData<DataState<CheckUpdateResult>>()
+        scope.launch { result.postValue(checks.await(key)) }
+        return result
+    }
+
+    fun getReleaseHistory(limit: Int = 10): LiveData<DataState<List<ReleaseHistoryItem>>> {
+        val result = MutableLiveData<DataState<List<ReleaseHistoryItem>>>()
+        scope.launch {
+            try {
+                val items = stable.await(Unit).asSequence().filterNotNull().mapNotNull { release ->
+                    val version = UpdatePolicy.stableVersion(release) ?: return@mapNotNull null
                     ReleaseHistoryItem(
                         versionName = version.displayName(),
                         releaseName = release.name ?: release.tagName ?: version.displayName(),
-                        markdown = buildReleaseMarkdown(release),
+                        markdown = release.body.orEmpty().trim().ifBlank { "暂无更新说明" },
                         htmlUrl = release.htmlUrl.orEmpty(),
-                        prerelease = release.prerelease == true,
+                        prerelease = false,
                     )
-                }
-                .take(limit)
-                .toList()
-            DataState(items)
+                }.take(limit).toList()
+                result.postValue(DataState(items))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                result.postValue(DataState(DataState.STATE.FETCH_FAILED))
+            }
         }
+        return result
     }
-
-    fun checkUpdateFromGitHub(
-        currentVersionName: String,
-        updateUrl: String,
-        allowPrerelease: Boolean
-    ): LiveData<DataState<CheckUpdateResult>>? {
-        val repo = parseGitHubRepo(updateUrl) ?: return null
-        return githubWebSource.listReleases(repo.owner, repo.repo).map { state ->
-            if (state.state != DataState.STATE.SUCCESS) {
-                return@map DataState(state.state)
-            }
-            val releases = state.data ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-            val current = ParsedVersion.parse(currentVersionName)
-                ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-            val best = selectBestRelease(releases, allowPrerelease)
-                ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-            val latestVersion = ParsedVersion.parse(best.tagName ?: best.name)
-                ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-
-            val updateLogText = buildReleaseMarkdown(best)
-
-            val apkAsset = best.assets?.find {
-                it.name?.endsWith(".apk", ignoreCase = true) == true
-            }
-            val result = CheckUpdateResult().apply {
-                latestVersionName = latestVersion.displayName()
-                latestVersionCode = latestVersion.toVersionCode()
-                latestUrl = best.htmlUrl ?: updateUrl
-                downloadUrl = apkAsset?.downloadUrl ?: best.htmlUrl ?: updateUrl
-                downloadCount = apkAsset?.downloadCount ?: 0
-                this.updateLog = updateLogText
-                shouldUpdate = latestVersion > current
-            }
-            DataState(result)
-        }
-    }
-
-    fun checkUpdateWithFallback(
-        currentVersionName: String,
-        currentVersionCode: Long,
-        builtInVersionName: String,
-        builtInVersionCode: Long,
-        updateUrl: String,
-        updateLog: String,
-        allowPrerelease: Boolean
-    ): LiveData<DataState<CheckUpdateResult>> {
-        val repo = parseGitHubRepo(updateUrl)
-        if (repo == null) {
-            return MutableLiveData(
-                buildLocalResult(currentVersionCode, builtInVersionCode,
-                    builtInVersionName, updateUrl, updateLog)
-            )
-        }
-        val githubResult = githubWebSource.listReleases(repo.owner, repo.repo).map { state ->
-            if (state.state != DataState.STATE.SUCCESS) {
-                return@map DataState(state.state)
-            }
-            val releases = state.data ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-            val current = ParsedVersion.parse(currentVersionName)
-                ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-            val best = selectBestRelease(releases, allowPrerelease)
-                ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-            val latestVersion = ParsedVersion.parse(best.tagName ?: best.name)
-                ?: return@map DataState(DataState.STATE.FETCH_FAILED)
-
-            val updateLogText = buildReleaseMarkdown(best)
-
-            val apkAsset = best.assets?.find {
-                it.name?.endsWith(".apk", ignoreCase = true) == true
-            }
-            val result = CheckUpdateResult().apply {
-                latestVersionName = latestVersion.displayName()
-                latestVersionCode = latestVersion.toVersionCode()
-                latestUrl = best.htmlUrl ?: updateUrl
-                downloadUrl = apkAsset?.downloadUrl ?: best.htmlUrl ?: updateUrl
-                downloadCount = apkAsset?.downloadCount ?: 0
-                this.updateLog = updateLogText
-                shouldUpdate = latestVersion > current
-            }
-            DataState(result)
-        }
-        val mediator = MediatorLiveData<DataState<CheckUpdateResult>>()
-        mediator.addSource(githubResult) { state ->
-            if (state.state == DataState.STATE.SUCCESS) {
-                mediator.value = state
-            } else {
-                mediator.value = buildLocalResult(
-                    currentVersionCode, builtInVersionCode,
-                    builtInVersionName, updateUrl, updateLog
-                )
-            }
-        }
-        return mediator
-    }
-
-    private fun buildLocalResult(
-        currentVersionCode: Long,
-        builtInVersionCode: Long,
-        builtInVersionName: String,
-        updateUrl: String,
-        updateLog: String
-    ): DataState<CheckUpdateResult> {
-        val result = CheckUpdateResult().apply {
-            latestVersionCode = builtInVersionCode
-            latestVersionName = builtInVersionName
-            latestUrl = updateUrl
-            this.updateLog = updateLog
-            shouldUpdate = builtInVersionCode > currentVersionCode
-        }
-        return DataState(result)
-    }
-
-    private fun buildReleaseMarkdown(release: GitHubRelease): String {
-        return buildString {
-            if (release.prerelease == true) {
-                append("预发布版本\n\n")
-            }
-            if (!release.body.isNullOrBlank()) {
-                append(release.body.trim())
-            } else {
-                append("暂无更新说明")
-            }
-        }.trim()
-    }
-
-    private fun selectBestRelease(
-        releases: List<GitHubRelease>,
-        allowPrerelease: Boolean
-    ): GitHubRelease? {
-        val candidates = releases.filter { release ->
-            release.draft != true && (allowPrerelease || release.prerelease != true)
-        }
-        var best: GitHubRelease? = null
-        var bestVersion: ParsedVersion? = null
-        for (release in candidates) {
-            val version = ParsedVersion.parse(release.tagName ?: release.name) ?: continue
-            if (bestVersion == null || version > bestVersion) {
-                bestVersion = version
-                best = release
-            }
-        }
-        if (best == null || bestVersion == null) {
-            return null
-        }
-        return best
-    }
-
-    private fun parseGitHubRepo(url: String): RepoInfo? {
-        if (url.isBlank()) return null
-        val match = Regex("github\\.com/([^/]+)/([^/]+)").find(url.lowercase(Locale.ROOT))
-            ?: return null
-        val owner = match.groupValues[1]
-        var repo = match.groupValues[2]
-        if (repo.endsWith(".git")) repo = repo.removeSuffix(".git")
-        return RepoInfo(owner, repo)
-    }
-
-    private data class RepoInfo(val owner: String, val repo: String)
 
     internal data class ParsedVersion(
         val major: Int,
@@ -252,7 +115,7 @@ class UpdateRepository @Inject constructor(
         }
 
         fun toVersionCode(): Long {
-            val base = major * 1_000_000 + minor * 1_000 + patch
+            val base = major * 1_000_000L + minor * 1_000L + patch
             val suffix = if (preLabel == null) {
                 999
             } else {
@@ -260,37 +123,33 @@ class UpdateRepository @Inject constructor(
                 val num = preNum?.coerceIn(0, 99) ?: 0
                 rank * 100 + num
             }
-            return base.toLong() * 1000 + suffix
+            return base * 1000 + suffix
         }
 
         companion object {
-            private val coreRegex = Regex("(\\d+)\\.(\\d+)(?:\\.(\\d+))?")
-            private val preRegex = Regex("-([0-9A-Za-z]+)(?:[\\.-]?(\\d+))?")
+            private const val NUMBER = "(?:0|[1-9][0-9]{0,8})"
+            private val version = Regex(
+                """v?($NUMBER)\.($NUMBER)(?:\.($NUMBER))?(?:-(?:release|final|ga|stable|(alpha|a|beta|b|rc)(?:[.-]?($NUMBER))?))?"""
+            )
 
-            /**
-             * 只表示「这是正式发布」的后缀，不是预发布标签。
-             *
-             * GitHub 的 immutable releases 会把用过的 tag 名永久占用，误操作后只能改用
-             * `v3.2.0-release` 这类 tag 重新发布。若把它当预发布，`toVersionCode()` 会退化、
-             * `compareTo` 会认为它低于同号正式版，已装正式版的用户就再也收不到修复更新。
-             */
-            private val releaseMarkers = setOf("release", "final", "ga", "stable")
-
+            /** 完整匹配，不能从未知后缀或标题中截出一个正式版本号。 */
             fun parse(input: String?): ParsedVersion? {
-                if (input.isNullOrBlank()) return null
-                val core = coreRegex.find(input) ?: return null
-                val major = core.groupValues[1].toIntOrNull() ?: return null
-                val minor = core.groupValues[2].toIntOrNull() ?: return null
-                val patch = core.groupValues[3].toIntOrNull() ?: 0
-                val rest = input.substring(core.range.last + 1)
-                val pre = preRegex.find(rest)
-                val label = pre?.groupValues?.getOrNull(1)?.lowercase(Locale.ROOT)
-                val num = pre?.groupValues?.getOrNull(2)?.toIntOrNull()
-                // 发布标记按正式版处理：版本号与显示名都回到 major.minor.patch。
-                if (label != null && label in releaseMarkers) {
-                    return ParsedVersion(major, minor, patch, null, null)
+                val tag = when (val text = input?.lowercase(Locale.ROOT) ?: return null) {
+                    "v3.0.3release" -> "3.0.3"
+                    "v2.5.0new" -> "2.5.0"
+                    "v2.5.6-upstream.1" -> "2.5.6"
+                    else -> text
                 }
-                return ParsedVersion(major, minor, patch, label, num)
+                val match = version.matchEntire(tag) ?: return null
+                val label = when (val value = match.groups[4]?.value) {
+                    "a" -> "alpha"
+                    "b" -> "beta"
+                    else -> value
+                }
+                return ParsedVersion(
+                    match.groupValues[1].toInt(), match.groupValues[2].toInt(),
+                    match.groups[3]?.value?.toInt() ?: 0, label, match.groups[5]?.value?.toInt()
+                )
             }
         }
     }

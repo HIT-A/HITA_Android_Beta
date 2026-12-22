@@ -103,6 +103,8 @@
 -keep class cn.limpu.hita.ui.main.agent.** { <fields>; }
 
 # ====== Retrofit / OkHttp ======
+# GitHubService 的 suspend 返回类型由 Retrofit 从 Continuation 的泛型签名读取。
+-keep,allowoptimization,allowobfuscation interface kotlin.coroutines.Continuation
 -keep class com.squareup.retrofit2.** { *; }
 -keepclassmembers interface * {
     @retrofit2.http.* <methods>;

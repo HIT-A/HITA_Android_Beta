@@ -17,6 +17,7 @@
   非敏感项（保留备份）：课表数据库、课表偏好、主题、设置等用户可迁移数据。
 -->
 <full-backup-content>
+    <exclude domain="sharedpref" path="update_subscription.xml" />
     <exclude domain="sharedpref" path="local_eas_token.xml" />
     <exclude domain="sharedpref" path="local_eas_token_secure_v2.xml" />
     <exclude domain="sharedpref" path="local_eas_token_secure_v2_fallback.xml" />

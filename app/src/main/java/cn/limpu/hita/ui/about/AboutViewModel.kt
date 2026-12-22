@@ -6,7 +6,6 @@ import androidx.lifecycle.map
 import androidx.lifecycle.switchMap
 import com.limpu.component.data.DataState
 import com.limpu.component.data.Trigger
-import cn.limpu.hita.BuildConfig
 import cn.limpu.hita.data.repository.EASRepository
 import cn.limpu.hita.data.repository.StaticRepository
 import cn.limpu.hita.data.repository.UpdateRepository
@@ -33,25 +32,14 @@ class AboutViewModel @Inject constructor(
     }
 
     val releaseHistoryLiveData = refreshController.switchMap {
-        return@switchMap updateRepository.getReleaseHistory(
-            updateUrl = BuildConfig.UPDATE_URL,
-            allowPrerelease = BuildConfig.UPDATE_ALLOW_PRERELEASE
-        )
+        return@switchMap updateRepository.getReleaseHistory()
     }
 
     private data class UpdateCheckRequest(val id: Long, val versionCode: Long)
     private var nextCheckId = System.currentTimeMillis()
     private val checkUpdateTrigger = MutableLiveData<UpdateCheckRequest>()
     val checkUpdateResult = checkUpdateTrigger.switchMap { request ->
-        updateRepository.checkUpdateWithFallback(
-            currentVersionName = BuildConfig.VERSION_NAME,
-            currentVersionCode = request.versionCode,
-            builtInVersionName = BuildConfig.UPDATE_VERSION_NAME,
-            builtInVersionCode = BuildConfig.UPDATE_VERSION_CODE,
-            updateUrl = BuildConfig.UPDATE_URL,
-            updateLog = BuildConfig.UPDATE_LOG,
-            allowPrerelease = BuildConfig.UPDATE_ALLOW_PRERELEASE
-        ).map { state -> AboutUpdateCheckResult(request.id, state) }
+        updateRepository.checkUpdate(request.versionCode).map { state -> AboutUpdateCheckResult(request.id, state) }
     }
 
 

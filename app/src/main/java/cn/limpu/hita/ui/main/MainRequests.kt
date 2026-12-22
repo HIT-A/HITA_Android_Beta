@@ -2,7 +2,6 @@ package cn.limpu.hita.ui.main
 
 import android.app.Application
 import android.net.Uri
-import cn.limpu.hita.BuildConfig
 import cn.limpu.hita.data.notice.AppNotice
 import cn.limpu.hita.data.notice.AppNoticeCenter
 import cn.limpu.hita.data.repository.AutoImportResult
@@ -39,11 +38,7 @@ internal class MainPlatformRequests @Inject constructor(
         awaitMainCallback { callback -> eas.startAutoImportCurrentTimetable(undergraduate, callback) }
 
     override suspend fun checkUpdate(versionCode: Long): DataState<CheckUpdateResult> =
-        updates.checkUpdateWithFallback(
-            BuildConfig.VERSION_NAME, versionCode, BuildConfig.UPDATE_VERSION_NAME,
-            BuildConfig.UPDATE_VERSION_CODE, BuildConfig.UPDATE_URL, BuildConfig.UPDATE_LOG,
-            BuildConfig.UPDATE_ALLOW_PRERELEASE,
-        ).awaitMainValue()
+        updates.checkUpdate(versionCode).awaitMainValue()
 
     override suspend fun notices(): List<AppNotice> =
         awaitMainCallback { callback -> AppNoticeCenter.fetch(application, callback) }

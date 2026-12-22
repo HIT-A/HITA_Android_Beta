@@ -38,7 +38,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -91,6 +95,7 @@ import cn.limpu.hita.ui.design.StringSetSaver
 import cn.limpu.hita.ui.design.scrimForWhiteText
 import cn.limpu.hita.utils.ActivityUtils
 import cn.limpu.hita.utils.LogUtils
+import cn.limpu.hita.data.repository.BetaSubscription
 import cn.limpu.hita.update.InstallPermissionGate
 import com.limpu.style.ThemeTools
 import dagger.hilt.android.AndroidEntryPoint
@@ -256,6 +261,9 @@ private fun AboutScreen(
                         bottom = 104.dp
                     )
                 ) {
+                    if (BetaSubscription.supported) {
+                        BetaSubscriptionRow()
+                    }
                     HtmlText(
                         html = aboutHtml,
                         color = MaterialTheme.colorScheme.onSurface
@@ -358,6 +366,54 @@ private fun AboutScreen(
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun BetaSubscriptionRow() {
+    val context = LocalContext.current
+    val spacing = HitaTheme.tokens.spacing
+    var enabled by remember { mutableStateOf(BetaSubscription.current(context) != null) }
+    var confirming by rememberSaveable { mutableStateOf(false) }
+
+    fun save(accept: Boolean) {
+        BetaSubscription.setEnabled(context, accept)
+        enabled = BetaSubscription.current(context) != null
+        confirming = false
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = enabled, role = Role.Switch) { accept ->
+                if (accept) confirming = true else save(false)
+            }
+            .padding(vertical = spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = spacing.md)) {
+            Text(stringResource(R.string.beta_updates_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (enabled) R.string.beta_updates_on else R.string.beta_updates_off),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = spacing.xs),
+            )
+        }
+        Switch(checked = enabled, onCheckedChange = null)
+    }
+    if (confirming && !enabled) {
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text(stringResource(R.string.beta_join_title)) },
+            text = { Text(stringResource(R.string.beta_join_message)) },
+            confirmButton = {
+                Button(onClick = { save(true) }) { Text(stringResource(R.string.beta_join)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 }
 
