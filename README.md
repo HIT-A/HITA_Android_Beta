@@ -41,3 +41,5 @@
 ## 维护者资料
 
 [公测更新清单](update.json) · [字段说明与停发规则](docs/manifest.md) · [JSON Schema](docs/update.schema.json)
+
+在仓库根目录运行 `python -m tools.check_manifest` 可以离线检查清单。详细用法见[本地检查](docs/manifest.md#本地检查)。
