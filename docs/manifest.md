@@ -21,6 +21,26 @@
 
 顶层其余三个字段固定不变。文件使用 UTF-8 无 BOM，最多 16 KiB。字段区分大小写，禁止重复键、额外字段、空值占位和数字字符串。结构定义见 [JSON Schema](update.schema.json)。
 
+## 本地检查
+
+在仓库根目录使用 Python 3.10 或更高版本运行[清单检查工具](../tools/check_manifest.py)。只需标准库，不访问网络，不修改文件。Windows 终端中文显示异常时，可在 `python` 后加 `-X utf8`。
+
+```sh
+python -m tools.check_manifest
+python -m unittest discover -v
+```
+
+按这次操作的目的，选择一条额外检查。
+
+| 操作 | 命令 |
+| --- | --- |
+| 暂停或首次初始化 | `python -m tools.check_manifest --require-paused` |
+| 检查尚未提交的候选清单 | `python -m tools.check_manifest dist/candidate.json --after-code 2026121601` |
+
+示例数字是 3.3.5 的构建号。实际使用时，请换成发布记录中正式和公测两边的历史最高值。`--after-code` 要求清单启用且构建号严格递增。两条命令都以退出码 0 表示通过。
+
+JSON Schema 可供编辑器检查结构。脚本另外核对重复键、真实日期、文件大小限制以及下载路径中的两个版本号。清单检查通过仅表示元数据符合约定，不能证明附件可用或签名正确。
+
 ## 推荐版本的字段
 
 | 字段 | 内容及来源 |
