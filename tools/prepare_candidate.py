@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .check_apk import SUMS, check_apk
 from .check_manifest import (
-    APP_ID, REPO, InvalidRelease, load_manifest, read_json, read_limited, require_newer, validate,
+    APP_ID, REPO, InvalidRelease, Release, load_manifest, read_json, read_limited, require_newer, validate,
 )
 
 
@@ -34,8 +34,7 @@ def _asset(items: list, tag: str, name: str) -> dict:
     return asset
 
 
-def prepare(snapshot: dict, version_code: int, source_commit: str, after_code: int,
-            assets: Path, build_tools: Path) -> dict:
+def candidate_record(snapshot: dict, version_code: int, source_commit: str) -> tuple[dict, dict]:
     release_id = snapshot.get("id")
     if (type(release_id) is not int or release_id <= 0
             or snapshot.get("url") != f"{RELEASES_API}/{release_id}"):
@@ -65,11 +64,23 @@ def prepare(snapshot: dict, version_code: int, source_commit: str, after_code: i
             "publishedAt": snapshot.get("published_at"),
         },
     }
-    release = require_newer(validate(document), after_code)
+    if sums["size"] > 1024:
+        raise InvalidRelease("GitHub 校验文件超过大小限制")
+    return document, sums
+
+
+def verify_assets(release: Release, sums: dict, assets: Path, build_tools: Path) -> None:
     check_apk(release, assets, build_tools)
     data = read_limited(assets / SUMS, 1024)
     if len(data) != sums["size"] or "sha256:" + hashlib.sha256(data).hexdigest() != sums["digest"]:
         raise InvalidRelease("本地 SHA256SUMS.txt 与 GitHub 附件不一致，请重新下载原文件")
+
+
+def prepare(snapshot: dict, version_code: int, source_commit: str, after_code: int,
+            assets: Path, build_tools: Path) -> dict:
+    document, sums = candidate_record(snapshot, version_code, source_commit)
+    release = require_newer(validate(document), after_code)
+    verify_assets(release, sums, assets, build_tools)
     return document
 
 

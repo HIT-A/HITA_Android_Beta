@@ -54,6 +54,8 @@ python -m tools.prepare_candidate dist/release.json --assets dist/assets --build
 
 ## 4. 单独审核是否推荐
 
+提交之前逐项完成[发布前核对](checks.md#发布前核对)。如需撤回推荐，直接执行[紧急停发](checks.md#紧急停发)，无需重新下载出问题的安装包。
+
 1. 在测试设备上从受支持的正式版和上一个公测版覆盖安装，核实课表、日程和账号归属。首次公测没有上一公测版本时，记录这一点。
 2. 只有确定要开放推荐时，才在公测仓库的单独 PR 中更新 `update.json`。合并前重新下载快照和附件，使用同一组构建信息追加 `--check update.json` 核对拟合并内容。严禁提交 APK、密钥、本地构建记录或整个 `dist/`。
 3. 合并后读取公测仓库主分支上的实际清单并复核。若不再推荐，按[停发规则](manifest.md#两种状态)将 `enabled` 设为 `false` 并将 `release` 设为 `null`，使用 `python -m tools.check_manifest --require-paused` 检查。

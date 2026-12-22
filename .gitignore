@@ -14,6 +14,9 @@ keystore.properties
 *.keystore
 *.p12
 *.pfx
+*.pkcs12
+*.pk8
+signing.properties
 *.key
 *.pem
 .env
