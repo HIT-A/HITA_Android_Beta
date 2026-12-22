@@ -50,7 +50,10 @@ def read_limited(path: Path, limit: int) -> bytes:
 
 
 def read_json(path: Path, limit: int) -> dict:
-    data = read_limited(path, limit)
+    return parse_json(read_limited(path, limit), path.name)
+
+
+def parse_json(data: bytes, label: str) -> dict:
     try:
         value = json.loads(
             data.decode("utf-8"),
@@ -60,9 +63,9 @@ def read_json(path: Path, limit: int) -> dict:
     except InvalidRelease:
         raise
     except (ValueError, RecursionError) as exc:
-        raise InvalidRelease(f"{path.name} 需要无 BOM 的 UTF-8 JSON") from exc
+        raise InvalidRelease(f"{label} 需要无 BOM 的 UTF-8 JSON") from exc
     if not isinstance(value, dict):
-        raise InvalidRelease(f"{path.name} 顶层必须是对象")
+        raise InvalidRelease(f"{label} 顶层必须是对象")
     return value
 
 

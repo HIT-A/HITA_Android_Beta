@@ -1,4 +1,3 @@
-import hashlib
 import io
 import json
 import sys
@@ -9,9 +8,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from tests.samples import candidate, paused
-from tools.check_apk import SUMS, check_files
-from tools.check_manifest import REPO, validate
+from tests.samples import candidate, paused, published_record
+from tools.check_apk import check_files
+from tools.check_manifest import validate
 from tools.prepare_candidate import SNAPSHOT_LIMIT, main
 
 
@@ -26,22 +25,9 @@ class CandidateTest(unittest.TestCase):
 
     def prepare_record(self, version):
         self.expected = candidate(version)
-        release = validate(self.expected)
-        self.snapshot = {
-            "id": 21, "url": "https://api.github.com/repos/HIT-A/HITA_Android_Beta/releases/21",
-            "tag_name": release.tag, "draft": False, "prerelease": True,
-            "published_at": release.published_at, "body": "发布说明", "assets": [],
-        }
-        for name, data in [
-            (SUMS, f"{release.sha256}  {release.filename}\n".encode("ascii")),
-            (release.filename, b"sample artifact"),
-        ]:
+        self.snapshot, files = published_record(self.expected)
+        for name, data in files.items():
             (self.root / name).write_bytes(data)
-            self.snapshot["assets"].append({
-                "name": name, "state": "uploaded", "size": len(data),
-                "digest": "sha256:" + hashlib.sha256(data).hexdigest(),
-                "browser_download_url": f"{REPO}/releases/download/{release.tag}/{name}",
-            })
 
     def invoke(self, snapshot, *extra, success=False):
         data = snapshot if isinstance(snapshot, bytes) else json.dumps(snapshot).encode("utf-8")
