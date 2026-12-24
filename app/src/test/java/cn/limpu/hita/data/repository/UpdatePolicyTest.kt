@@ -105,6 +105,19 @@ class UpdatePolicyTest {
         assertEquals("$root/tag/v3.3.6", get(listOf(good, good)))
     }
 
+    @Test fun onlyAnExactStableAssetWithADigestGetsTheMirror() {
+        val url = "https://github.com/HIT-A/HITA_Android/releases/download/v3.3.6/HITA_v3.3.6.apk"
+        val asset = GitHubAsset(url, "HITA_v3.3.6.apk", 3, "uploaded", "sha256:" + release().sha256)
+        fun update(a: GitHubAsset) = check(official = {
+            listOf(stable("v3.3.6").copy(assets = listOf(a)))
+        }).data
+        val result = update(asset) as StableUpdate
+        assertEquals(url, result.target.githubUrl)
+        assertEquals(url, result.downloadUrl)
+        assertFalse(update(asset.copy(digest = null)) is StableUpdate)
+        assertFalse(update(asset.copy(downloadUrl = release().downloadUrl)) is StableUpdate)
+    }
+
     @Test fun sharesConcurrentChecksButNeverReplaysCompletedOffers() = runBlocking {
         var calls = 0
         val unblock = CompletableDeferred<Unit>()

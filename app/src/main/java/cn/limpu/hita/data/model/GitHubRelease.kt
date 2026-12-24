@@ -7,6 +7,7 @@ data class GitHubAsset(
     val name: String? = null,
     val size: Long? = null,
     val state: String? = null,
+    val digest: String? = null,
     @SerializedName("download_count") val downloadCount: Long = 0
 )
 

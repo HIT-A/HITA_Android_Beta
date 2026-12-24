@@ -262,7 +262,10 @@ private fun AboutScreen(
                     )
                 ) {
                     if (BetaSubscription.supported) {
-                        BetaSubscriptionRow()
+                        BetaSubscriptionRow {
+                            buttonState = UpdateButtonState.Loading
+                            viewModel.checkForUpdate(currentVersionCode(context))
+                        }
                     }
                     HtmlText(
                         html = aboutHtml,
@@ -370,7 +373,7 @@ private fun AboutScreen(
 }
 
 @Composable
-private fun BetaSubscriptionRow() {
+private fun BetaSubscriptionRow(onJoined: () -> Unit) {
     val context = LocalContext.current
     val spacing = HitaTheme.tokens.spacing
     var enabled by remember { mutableStateOf(BetaSubscription.current(context) != null) }
@@ -380,6 +383,7 @@ private fun BetaSubscriptionRow() {
         BetaSubscription.setEnabled(context, accept)
         enabled = BetaSubscription.current(context) != null
         confirming = false
+        if (accept && enabled) onJoined()
     }
 
     Row(

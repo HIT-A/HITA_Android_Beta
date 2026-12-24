@@ -55,6 +55,7 @@ internal object BetaFeed {
         require(metadata.prerelease == true && metadata.draft == false)
         val asset = metadata.assets.orEmpty().single { it.name == release.fileName }
         require(asset.state == "uploaded" && asset.downloadUrl == release.downloadUrl && asset.size == release.sizeBytes)
+        require(asset.digest == null || asset.digest == "sha256:${release.sha256}")
         return BetaUpdate(release, consent).apply {
             updateLog = metadata.body.orEmpty().trim()
             downloadCount = asset.downloadCount

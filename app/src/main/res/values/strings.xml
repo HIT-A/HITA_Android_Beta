@@ -687,6 +687,10 @@
     <string name="beta_join">加入公测</string>
     <string name="beta_new_version">发现公测更新</string>
     <string name="beta_checking">正在核对公测版本…</string>
+    <string name="apk_download_mirror">正在从 HITA 镜像下载 · %1$d%%</string>
+    <string name="apk_download_github">镜像不可用，已切换到 GitHub · %1$d%%</string>
+    <string name="apk_check_failed">安装包与发布信息或应用签名不符，已停止安装。</string>
+    <string name="apk_download_failed">镜像和 GitHub 均未下载成功，请检查网络后重试。</string>
     <string name="beta_verifying">正在校验安装包…</string>
     <string name="beta_unavailable">无法确认公测推荐仍然有效，已停止安装。请重新检查更新。</string>
     <string name="beta_download_failed">公测包下载失败，请稍后重新检查更新。</string>

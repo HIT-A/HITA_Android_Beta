@@ -27,6 +27,9 @@ import cn.limpu.hita.update.ApkInstallLauncher
 import cn.limpu.hita.update.ApkInstallReceiver
 import cn.limpu.hita.update.InstallPermissionGate
 import cn.limpu.hita.update.BetaInstaller
+import cn.limpu.hita.update.StableApkWorker
+import cn.limpu.hita.data.repository.HITA_ID
+import cn.limpu.hita.data.repository.StableUpdate
 import cn.limpu.hita.data.repository.BetaSubscription
 import cn.limpu.hita.data.repository.BetaUpdate
 import cn.limpu.hita.data.model.eas.EASToken
@@ -517,6 +520,17 @@ object ActivityUtils {
             } else {
                 isDownloading = true
                 BetaInstaller.start(activity, cr) { isDownloading = false }
+            }
+            return
+        }
+        if (cr is StableUpdate && !BuildConfig.DEBUG && BuildConfig.APPLICATION_ID == HITA_ID) {
+            if (!ApkInstallLauncher.canInstallPackages(activity)) {
+                showInstallPermissionDialog(activity, cr, gate)
+            } else {
+                isDownloading = true
+                StableApkWorker.start(activity, cr.target, retry = {
+                    downloadAndInstall(activity, cr, gate)
+                }) { isDownloading = false }
             }
             return
         }

@@ -47,7 +47,8 @@ internal object UpdatePolicy {
             it.name in setOf("HITA_v$name.apk", "HITAv$name.apk") &&
                 it.downloadUrl == "$STABLE_URL/download/${release.tagName}/${it.name}"
         }
-        return CheckUpdateResult().apply {
+        val target = apk?.let { ApkTarget.fromAsset(name, it) }
+        return (target?.let(::StableUpdate) ?: CheckUpdateResult()).apply {
             latestVersionName = name
             // 保留旧版跳过/暂缓提示的键。它不是 APK 内部真实的 versionCode。
             latestVersionCode = version.toVersionCode()

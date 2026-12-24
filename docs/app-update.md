@@ -7,7 +7,7 @@
 从 `3.3.6-beta.1` 起，启动检查和「更多 → 关于 → 检查更新」使用同一套规则。版本历史只列出正式版。
 
 - 默认仅检查 [HITA Android 正式发布](https://github.com/HIT-A/HITA_Android/releases)。只接受明确标为公开正式版且标签完整匹配的条目。主仓库里即使有漏勾预发布的 Beta 或 RC 标签，也不作为正式更新。
-- 用户在「更多 → 关于」开启「接收公测更新」并确认后，下一次检查才会读取[公测清单](https://github.com/HIT-A/HITA_Android_Beta/blob/main/update.json)。手动安装 Beta 不代表已订阅。诊断版和基准版不显示开关，也不读取清单。
+- 用户在「更多 → 关于」开启「接收公测更新」并确认后，从 beta.2 起会立即检查一次，以后启动和手动检查时也会读取[公测清单](https://github.com/HIT-A/HITA_Android_Beta/blob/main/update.json)。手动安装 Beta 不代表已订阅。诊断版和基准版不显示开关，也不读取清单。
 - 公测只认[清单 v1](https://github.com/HIT-A/HITA_Android_Beta/blob/main/docs/manifest.md)指定的预发布，核对标签、时间和 APK 附件，读取对应更新说明。暂停、请求失败或清单无效时不沿用旧推荐，仍可以收到可用的正式更新。退出后保留本机版本和数据，旧订阅下的结果作废。
 - 两个渠道按完整版本名排序，同一基础版本按 `beta.2 < beta.10 < rc.1 < 正式版` 排列。公测还须确认真实构建号高于本机。原正式发布接口没有 APK 内部构建号，沿用版本名比较，历史提示键只用于跳过和暂缓。正式与公测包必须共用递增的构建号序列。
 
@@ -19,7 +19,28 @@
 2. 在隔离设备上验证主动订阅、退订和订阅后重启。模拟下载期间暂停或更换推荐、撤回授权，确认不会拉起安装器。验证回到更高构建号正式版时的数据兼容性。
 3. 本地用 `testDebugUnitTest` 检查版本排序、订阅隔离、清单和安装校验。包体用[公测仓离线验收](https://github.com/HIT-A/HITA_Android_Beta/blob/main/docs/apk.md)核对。构建或合并代码都不会自动开启清单。
 
-## 正式版下载与安装流程
+## 镜像下载（3.3.6-beta.2 起）
+
+应用只从发布仓库获取更新信息。镜像只返回安装包，不提供推荐版本、签名或校验值。无需在公测清单中新增字段或改写 GitHub 链接。
+
+| 渠道 | 版本和摘要的来源 | 镜像路径 | 安装方式 |
+| --- | --- | --- | --- |
+| 正式版 | 主仓库 Release 的正式标签和已上传的唯一匹配 APK。读取附件的 [digest](https://docs.github.com/en/rest/releases/releases#list-releases) 和大小 | `/stable/v<版本>/HITA_v<版本>.apk` | 后台任务，成功后在前台打开安装器或发出安装通知 |
+| 公测与 RC | 公测清单及对应的 GitHub 预发布。若附件提供摘要，也必须和清单相同 | `/beta/v<版本>/HITA_v<版本>.apk` | 仅在前台下载。退出公测、停发或离开页面时停止安装 |
+
+两个渠道只访问 `https://download.hita.haoyanhit.cn` 上的精确路径。镜像不跟随重定向，连接超时 6 秒，读取超时 15 秒。非 200、网络失败、长度或 SHA-256 不符时，丢弃镜像文件，最多再尝试一次原 GitHub 附件。显示当前下载来源和进度。公测每次尝试前、安装前均重新确认清单及订阅。主动取消不切源。原包也出错则停止。
+
+校验通过后再核对 APK 的包名、版本名、非调试标志、正式签名和递增的真实构建号。公测还必须和清单中的构建号相符。正式版附件缺失摘要、文件名不规范或标签非标准时，沿用已有限定的 GitHub 下载或发布页，不将它交给镜像。
+
+从 3.3.5 升级的测试者可以手动安装已核验的 beta.2。beta.1 已有订阅功能，启用有效推荐后即可提示 beta.2，但此次下载仍由 beta.1 使用 GitHub 连接。请用下一次更高构建号的推荐测试新版镜像链路。测试之前准备独立测试设备，避免丢失用户数据。
+
+### 验证镜像回退
+
+1. 在仓库根目录运行 `./gradlew :app:testDebugUnitTest --tests 'cn.limpu.hita.update.*' --tests 'cn.limpu.hita.data.repository.UpdatePolicyTest' --tests 'cn.limpu.hita.data.repository.BetaManifestTest'`。离线响应覆盖两个渠道、超时、篡改、回退、取消与停发。
+2. 在隔离模拟器运行 `MirrorUpdateInstrumentedTest` 和 `MainUpdatePresenterInstrumentedTest`。用正式签名候选包复测订阅入口，诊断包不提供公测开关。
+3. 发布前用正式下载域名复核整包与续传。只在测试者同意后推荐公测，确认退订或撤回推荐后不能继续安装。
+
+## 兼容旧版正式附件的 DownloadManager 流程
 
 ```mermaid
 flowchart TD
@@ -45,6 +66,9 @@ flowchart TD
 | 文件 | 职责 |
 | --- | --- |
 | `data/repository/UpdateRepository.kt` | 拉取 GitHub Releases，比较版本，产出 `CheckUpdateResult`（含 `downloadUrl`） |
+| `data/repository/ApkTarget.kt`、`update/ApkDownload.kt` | 约束镜像路径、回退到同版本原包并核对摘要 |
+| `update/StableApkWorker.kt`、`update/BetaInstaller.kt` | 分别处理后台正式更新和前台公测更新 |
+| `update/UpdateApkVerifier.kt` | 核对包身份、签名和升级条件 |
 | `utils/ActivityUtils.kt` | `downloadAndInstall()`：下载前授权预检、入队下载、进度轮询、失败原因与重试 |
 | `update/ApkInstallReceiver.kt` | 静态注册，接收下载完成广播；核对持久化的 downloadId；转发给安装启动器 |
 | `update/ApkInstallLauncher.kt` | 构造安装 Intent（content uri 优先）、前台判断、直接启动或发通知 |
@@ -68,7 +92,8 @@ flowchart TD
 
 ## 已知限制
 
-- 下载源是 GitHub Releases 的资产直链（会 302 到 `release-assets.githubusercontent.com`），国内速度不可控；本次实现保证"失败有原因、可重试、可改走浏览器"，但不提供镜像加速。
+- 版本检查仍依赖 GitHub。更新清单或预发布元数据无法读取时，镜像不参与版本判断。新旧正式下载方式的安装通知均需要系统通知权限。
+- 后台下载任务可能受到系统电源策略限制。旧附件的兼容流程可在失败时跳转浏览器。公测没有跳过核验的浏览器入口。
 
 ## 手工验证方法
 

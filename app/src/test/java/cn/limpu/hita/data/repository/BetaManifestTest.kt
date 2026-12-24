@@ -81,6 +81,7 @@ class BetaManifestTest {
             record.copy(tagName = "v$CURRENT"), record.copy(publishedAt = null),
             record.copy(assets = listOf(apk, apk)), record.copy(assets = listOf(apk.copy(state = "new"))),
             record.copy(assets = listOf(apk.copy(size = 999))),
+            record.copy(assets = listOf(apk.copy(digest = "sha256:" + "0".repeat(64)))),
             record.copy(assets = listOf(apk.copy(downloadUrl = "https://example.org/foo.apk"))),
         ).forEach {
             assertThrows(Exception::class.java) { BetaFeed.fromMetadata(candidate, it, "ok") }
