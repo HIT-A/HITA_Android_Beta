@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "channel": "beta",
   "applicationId": "cn.limpu.hita",
-  "enabled": false,
-  "release": null
+  "enabled": true,
+  "release": {
+    "versionName": "3.3.6-beta.5",
+    "versionCode": 2026122502,
+    "downloadUrl": "https://github.com/HIT-A/HITA_Android_Beta/releases/download/v3.3.6-beta.5/HITA_v3.3.6-beta.5.apk",
+    "sizeBytes": 23204099,
+    "sha256": "5dc849391ef9b2ed60ec50c765eac93920d8e0a1fcb82845dfee2ef670fa2186",
+    "sourceCommit": "3fccdcfd9f589f4c42e67a629954929848167dd0",
+    "publishedAt": "2026-12-24T19:15:34Z"
+  }
 }
