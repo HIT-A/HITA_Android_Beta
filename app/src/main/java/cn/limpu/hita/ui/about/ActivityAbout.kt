@@ -97,6 +97,7 @@ import cn.limpu.hita.utils.ActivityUtils
 import cn.limpu.hita.utils.LogUtils
 import cn.limpu.hita.data.repository.BetaSubscription
 import cn.limpu.hita.update.InstallPermissionGate
+import cn.limpu.hita.update.betaFailureMessage
 import com.limpu.style.ThemeTools
 import dagger.hilt.android.AndroidEntryPoint
 import io.noties.markwon.Markwon
@@ -222,7 +223,7 @@ private fun AboutScreen(
                 }
             }
         } else {
-            Toast.makeText(context, R.string.check_for_update_failed, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, betaFailureMessage(current.state.message), Toast.LENGTH_LONG).show()
         }
         kotlinx.coroutines.delay(900)
         buttonState = UpdateButtonState.Idle

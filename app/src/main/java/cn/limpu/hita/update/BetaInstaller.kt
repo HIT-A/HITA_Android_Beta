@@ -11,6 +11,8 @@ import androidx.lifecycle.lifecycleScope
 import cn.limpu.hita.R
 import cn.limpu.hita.data.repository.ApkTarget
 import cn.limpu.hita.data.repository.BetaFeed
+import cn.limpu.hita.data.repository.BetaFeedException
+import cn.limpu.hita.data.repository.BetaProblem
 import cn.limpu.hita.data.repository.BetaRelease
 import cn.limpu.hita.data.repository.BetaSubscription
 import cn.limpu.hita.data.repository.BetaUpdate
@@ -21,9 +23,19 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Dispatcher
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+
+internal fun betaFailureMessage(reason: String?): Int = when (reason) {
+    BetaProblem.NETWORK.name -> R.string.beta_network_failed
+    BetaProblem.TLS.name -> R.string.beta_tls_failed
+    BetaProblem.RATE_LIMIT.name -> R.string.beta_rate_limited
+    BetaProblem.SERVICE.name -> R.string.beta_service_failed
+    BetaProblem.INVALID.name -> R.string.beta_info_invalid
+    else -> R.string.check_for_update_failed
+}
 
 /**
  * 公测可随时停发。仅在当前页面前台交给安装器，不在公共下载目录或通知栏留下绕过复核的入口。
@@ -36,6 +48,8 @@ internal object BetaInstaller {
         val file = File(dir, "${UUID.randomUUID()}.apk")
         val release = update.release
         val download = ApkDownload()
+        val checks = Dispatcher()
+        val manifests = BetaFeed.installerSource(checks)
         val target = ApkTarget.beta(release)
         val dialog = AlertDialog.Builder(activity)
             .setTitle(activity.getString(R.string.update_download_progress_title, release.versionName))
@@ -47,10 +61,15 @@ internal object BetaInstaller {
             var failure = R.string.beta_unavailable
             var launched = false
             val joined = { BetaSubscription.current(app) == update.consent }
+            val stillActive = {
+                coroutineContext.ensureActive()
+                joined()
+            }
             val stop = object : DefaultLifecycleObserver {
                 override fun onStop(owner: LifecycleOwner) {
                     this@launch.cancel()
                     download.cancel()
+                    checks.cancelAll()
                 }
             }
             try {
@@ -60,6 +79,7 @@ internal object BetaInstaller {
                 dialog.setOnCancelListener {
                     this@launch.cancel()
                     download.cancel()
+                    checks.cancelAll()
                 }
 
                 withContext(Dispatchers.IO) {
@@ -71,7 +91,7 @@ internal object BetaInstaller {
                         ?.forEach { it.delete() }
                     download.save(target, file, checkpoint = { check(joined()) }, beforeAttempt = {
                         failure = R.string.beta_unavailable
-                        check(recommended(release, joined, BetaFeed::current))
+                        check(recommended(release, stillActive) { manifests.current(stillActive) })
                         failure = R.string.beta_download_failed
                     }) { mirror, percent ->
                         val label = if (mirror) R.string.apk_download_mirror else R.string.apk_download_github
@@ -84,7 +104,7 @@ internal object BetaInstaller {
                     check(UpdateApkVerifier.verifyIdentity(app, file, target))
                     ensureActive()
                     failure = R.string.beta_unavailable
-                    check(recommended(release, joined, BetaFeed::current))
+                    check(recommended(release, stillActive) { manifests.confirm(stillActive) })
                 }
                 ensureActive()
                 check(joined())
@@ -100,7 +120,11 @@ internal object BetaInstaller {
                 throw e
             } catch (e: Exception) {
                 ensureActive()
-                val message = if (e is ApkDownload.Mismatch) R.string.beta_verify_failed else failure
+                val message = when (e) {
+                    is ApkDownload.Mismatch -> R.string.beta_verify_failed
+                    is BetaFeedException -> betaFailureMessage(e.problem.name)
+                    else -> failure
+                }
                 Toast.makeText(app, message, Toast.LENGTH_LONG).show()
             } finally {
                 activity.lifecycle.removeObserver(stop)

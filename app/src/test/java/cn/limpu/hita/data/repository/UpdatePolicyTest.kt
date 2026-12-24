@@ -70,6 +70,18 @@ class UpdatePolicyTest {
         assertEquals(NEXT, check(version = "3.3.4").data?.latestVersionName)
     }
 
+    @Test fun betaFailureReportsOnlyItsCategoryAndNeverHidesANewerStableRelease() {
+        for (problem in BetaProblem.values()) {
+            val failure = BetaFeedException(problem, cause = Exception("private detail"))
+            val failed = check { _, _ -> throw failure }
+            assertEquals(DataState.STATE.FETCH_FAILED, failed.state)
+            assertEquals(problem.name, failed.message)
+            val available = check(official = { listOf(stable("v3.3.6")) }) { _, _ -> throw failure }
+            assertEquals("3.3.6", available.data?.latestVersionName)
+            assertNull(available.message)
+        }
+    }
+
     @Test fun disabledOrUnavailableChannelDoesNotSuppressOtherSource() {
         val official = { listOf(stable("v3.3.6")) }
         assertEquals("3.3.6", check(official = official) { _, _ -> error("offline") }.data?.latestVersionName)

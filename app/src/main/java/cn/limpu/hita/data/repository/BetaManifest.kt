@@ -24,7 +24,7 @@ internal data class BetaRelease(
 }
 
 internal object BetaManifest {
-    private const val LIMIT = 16 * 1024
+    const val LIMIT = 16 * 1024
     private const val PART = "(?:0|[1-9][0-9]{0,8})"
     private val version = Regex("""$PART\.$PART\.$PART-(?:beta|rc)\.[1-9][0-9]{0,8}""")
     private val utc = Regex("""[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z""")

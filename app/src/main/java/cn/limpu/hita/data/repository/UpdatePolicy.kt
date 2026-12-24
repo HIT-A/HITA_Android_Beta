@@ -85,7 +85,11 @@ internal object UpdatePolicy {
                 offer.release.versionCode > versionCode && offer.consent == consent && joined() &&
                 (stableVersion == null || target > stableVersion) -> DataState<CheckUpdateResult>(offer)
             stableResult?.shouldUpdate == true -> DataState(stableResult)
-            stableResult == null || (trial.isFailure && joined()) -> DataState(DataState.STATE.FETCH_FAILED)
+            trial.isFailure && joined() -> DataState(
+                DataState.STATE.FETCH_FAILED,
+                (trial.exceptionOrNull() as? BetaFeedException)?.problem?.name,
+            )
+            stableResult == null -> DataState(DataState.STATE.FETCH_FAILED)
             else -> DataState(stableResult)
         }
     }

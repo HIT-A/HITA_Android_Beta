@@ -1,11 +1,12 @@
 package cn.limpu.hita.data.repository
 
+import android.util.Log
 import cn.limpu.hita.data.model.GitHubRelease
 import com.google.gson.Gson
 import com.limpu.hitauser.data.model.CheckUpdateResult
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.ResponseBody
 import java.util.concurrent.TimeUnit
 
 /** 下载只使用不可变的清单，不信任展示层可变的 downloadUrl。 */
@@ -21,33 +22,39 @@ internal class BetaUpdate(val release: BetaRelease, val consent: String) : Check
 
 /** 公测只读取清单指定的那条预发布。独立客户端无账号、Cookie 或磁盘缓存。 */
 internal object BetaFeed {
-    private const val MANIFEST = "https://raw.githubusercontent.com/$BETA_REPO/main/update.json"
-    private const val MAX_NOTES_RESPONSE = 256 * 1024L
+    private const val MAX_NOTES_RESPONSE = 256 * 1024
     private val client = OkHttpClient.Builder()
         .callTimeout(5, TimeUnit.SECONDS)
         .followRedirects(false)
         .build()
+    private val manifests = BetaManifestSource(client, ::report)
 
-    private inline fun <T> get(url: String, consume: (ResponseBody) -> T): T {
-        val request = Request.Builder().url(url).header("Cache-Control", "no-cache, no-store").build()
-        return client.newCall(request).execute().use { response ->
-            check(response.code == 200)
-            consume(checkNotNull(response.body))
-        }
+    // 只记录固定阶段、分类、状态码和异常类型，绝不输出请求、正文或订阅标识。
+    private fun report(stage: String, failure: BetaFeedException) {
+        Log.println(Log.WARN, "HitaUpdate", "stage=$stage reason=${failure.problem} " +
+            "http=${failure.status ?: "-"} type=${failure.cause?.javaClass?.simpleName ?: "-"}")
     }
 
-    fun current(): BetaRelease? = get(MANIFEST) { BetaManifest.read(it.byteStream()) }
+    /** 下载使用独立调度器，关闭弹窗时只取消本次安装的复核请求。 */
+    fun installerSource(dispatcher: Dispatcher): BetaManifestSource =
+        BetaManifestSource(client.newBuilder().dispatcher(dispatcher).build(), ::report)
 
     fun check(consent: String, stillJoined: () -> Boolean): BetaUpdate? {
+        val release = manifests.current(stillJoined) ?: return null
         if (!stillJoined()) return null
-        val release = current() ?: return null
-        if (!stillJoined()) return null
-        val tagUrl = "https://api.github.com/repos/$BETA_REPO/releases/tags/v${release.versionName}"
-        val metadata = get(tagUrl) {
-            require(!it.source().request(MAX_NOTES_RESPONSE + 1))
-            Gson().fromJson(it.charStream(), GitHubRelease::class.java)
+        val request = Request.Builder()
+            .url("https://api.github.com/repos/$BETA_REPO/releases/tags/v${release.versionName}")
+            .header("Cache-Control", "no-cache, no-store")
+            .build()
+        return try {
+            readBetaJson(client, request, MAX_NOTES_RESPONSE) { bytes ->
+                val metadata = Gson().fromJson(bytes.toString(Charsets.UTF_8), GitHubRelease::class.java)
+                fromMetadata(release, metadata, consent)
+            }
+        } catch (e: BetaFeedException) {
+            report("release", e)
+            throw e
         }
-        return fromMetadata(release, metadata, consent)
     }
 
     internal fun fromMetadata(release: BetaRelease, metadata: GitHubRelease, consent: String): BetaUpdate {
