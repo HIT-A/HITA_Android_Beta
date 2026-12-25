@@ -404,6 +404,195 @@ class TimetableImportFlowInstrumentedTest {
         }
     }
 
+    @Test fun mixedLegacyHistoryNeedsFreshConsentAndKeepsTheNextChange() = runBlocking {
+        TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
+            val old = f.importLab()
+            val table = f.tables().single().id
+            f.labAt("B202")
+            f.refreshShenzhen()
+            assertEquals(old, f.changes.currentState().pendingUpdates.single().ownerKey)
+            val auth = f.preferences.getEasToken().apply { id = "record-a" }
+            f.preferences.saveEasToken(auth)
+            val current = f.preferences.teachingOwner.current
+            val store = SourceTimetableStore(f.database)
+            val original = requireNotNull(store.state(old, table))
+            store.save(current, table, original)
+            f.labAt("B202")
+            val first = TimetableCheck(setOf(table))
+            assertEquals(TimetableCheckResult.OWNER_MISMATCH, f.manualCheck(first))
+            val auto = CompletableDeferred<AutoImportResult>()
+            f.importer.startAutoImportCurrentTimetable(true) { auto.complete(it) }?.join()
+            assertEquals(AutoImportResult.FAILED, withTimeout(15_000) { auto.await() })
+            assertEquals("B101", f.events().single().place)
+            store.save(old, table, original.copy(observed = emptyList()))
+            assertEquals(TimetableCheckResult.OWNER_CHANGED,
+                f.manualCheck(TimetableCheck(setOf(table), requireNotNull(first.offer))))
+            val second = TimetableCheck(setOf(table))
+            assertEquals(TimetableCheckResult.OWNER_MISMATCH, f.manualCheck(second))
+            assertEquals(TimetableCheckResult.PENDING,
+                f.manualCheck(TimetableCheck(setOf(table), requireNotNull(second.offer))))
+            assertEquals(current, f.preferences.teachingOwner.current)
+            assertEquals("B101", f.events().single().place)
+            assertEquals(current, f.changes.currentState().pendingUpdates.single().ownerKey)
+            f.applyRows(PendingChangeKind.LESSON_DETAILS)
+            assertEquals("B202", f.events().single().place)
+            f.preferences.clearEasToken()
+            f.preferences.saveEasToken(auth)
+            assertEquals(TimetableCheckResult.NO_PENDING, f.manualCheck(table))
+            f.labAt("B303")
+            f.refreshShenzhen()
+            assertEquals(1, f.changes.currentState().pendingCount)
+            assertEquals(original.copy(observed = emptyList()), store.state(old, table))
+            store.save("unknown", table, original)
+            assertEquals(TimetableCheckResult.OWNER_CONFLICT, f.manualCheck(table))
+            assertEquals("B202", f.events().single().place)
+        }
+    }
+
+    @Test fun mixedHistoryWithOnlyAnInitialVersionStillComparesAgainstTheOldSource() = runBlocking {
+        TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
+            val old = f.importLab()
+            val table = f.tables().single().id
+            val dao = f.database.timetableVersionDao()
+            f.preferences.saveEasToken(f.preferences.getEasToken().apply { id = "record-a" })
+            val current = f.preferences.teachingOwner.current
+            val prior = requireNotNull(dao.get(old, table, dao.summaries(old, table).first().id))
+            dao.insert(prior.copy(id = "current-initial", ownerKey = current, reason = "INITIAL"))
+            f.labAt("B202")
+            val request = TimetableCheck(setOf(table))
+            assertEquals(TimetableCheckResult.OWNER_MISMATCH, f.manualCheck(request))
+            assertNull(dao.source(current, table))
+            assertEquals(TimetableCheckResult.PENDING,
+                f.manualCheck(TimetableCheck(setOf(table), requireNotNull(request.offer))))
+            assertEquals("B101", f.events().single().place)
+            assertEquals(1, f.changes.currentState().pendingCount)
+            assertEquals(TimetableCheckResult.PENDING, f.manualCheck(table))
+        }
+    }
+
+    @Test fun failedReplacementDoesNotBindAnEnrichedAccount() = runBlocking {
+        TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
+            val old = f.importLab()
+            f.labAt("B202")
+            f.refreshShenzhen()
+            f.preferences.saveEasToken(f.preferences.getEasToken().apply { id = "record-a" })
+            val current = f.preferences.teachingOwner.current
+            assertNotEquals(old, current)
+            val db = f.database.openHelper.writableDatabase
+            db.execSQL("CREATE TRIGGER reject_cleanup BEFORE INSERT ON timetable_change_outbox BEGIN SELECT RAISE(ABORT, 'reject cleanup'); END")
+            assertEquals(DataState.STATE.FETCH_FAILED, f.import().state)
+            assertEquals(current, f.preferences.teachingOwner.current)
+            assertEquals("B101", f.events().single().place)
+            assertEquals(1, f.changes.currentState().pendingCount)
+            db.execSQL("DROP TRIGGER reject_cleanup")
+            assertEquals(DataState.STATE.SUCCESS, f.import().state)
+            assertEquals(old, f.preferences.teachingOwner.current)
+            assertEquals(0, f.changes.currentState().pendingCount)
+        }
+    }
+
+    @Test fun replacementRollsBackBothSelectionAndRemindersAndPreservesOtherScopes() = runBlocking {
+        TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
+            val owner = f.importLab()
+            val table = f.tables().single().id
+            f.labAt("B202")
+            f.refreshShenzhen()
+            val pending = f.changes.currentState().pendingUpdates.single()
+            val otherLogin = f.preferences.getEasToken().apply {
+                username = "another"; stuId = username; id = "record-z"; sessionGeneration++
+            }
+            val foreign = FollowedTeachingSectionStore.ownerKey(otherLogin)
+            val otherRows = pending.rows.map { it.copy(fingerprint = "foreign-" + it.fingerprint) }
+            val others = listOf(pending.copy(ownerKey = foreign, rows = otherRows), pending.copy(timetableId = "another-table"))
+            f.changes.recordPendingUpdates(others + pending)
+            val batch = TimetableHeldBatch(1L, pending.termId, table, "other", "code", 1L, emptyList(),
+                1, 1, 0, listOf(pending.incoming), ownerKey = foreign)
+            f.changes.recordHeldBatch(batch)
+            val store = SourceTimetableStore(f.database)
+            val other = requireNotNull(store.state(owner, table))
+            store.save(foreign, table, other)
+            val db = f.database.openHelper.writableDatabase
+            db.execSQL("CREATE TRIGGER reject_cleanup BEFORE INSERT ON timetable_change_outbox BEGIN SELECT RAISE(ABORT, 'reject cleanup'); END")
+            assertEquals(DataState.STATE.FETCH_FAILED, f.import().state)
+            assertEquals("B101", f.events().single().place)
+            assertEquals(others + pending, f.changes.currentState().pendingUpdates)
+            assertEquals(TimetableCheckResult.OWNER_CONFLICT, f.manualCheck(table))
+            db.execSQL("DROP TRIGGER reject_cleanup")
+            assertEquals(DataState.STATE.SUCCESS, f.import().state)
+            assertEquals(others, f.changes.currentState().pendingUpdates)
+            assertEquals(TimetableCheckResult.NO_PENDING, f.manualCheck(table))
+            assertEquals(other, store.state(foreign, table))
+            assertEquals(batch, f.changes.currentState().heldBatch)
+            BackgroundTermConsumerHarness.IsolatedApplication(f.application).use { reloaded ->
+                f.application.filesDir.resolve("timetable_change").copyRecursively(reloaded.filesDir.resolve("timetable_change"))
+                assertEquals(owner, TimetableChangeStore(reloaded).confirmedSource(table, listOf(foreign, owner)))
+            }
+            f.preferences.saveEasToken(otherLogin)
+            assertEquals(foreign, f.preferences.teachingOwner.current)
+            assertEquals(0, f.changes.currentState().forDisplay(foreign, listOf(table)).pendingCount)
+            f.labAt("B404")
+            assertEquals(TimetableCheckResult.OWNER_MISMATCH, f.manualCheck(table))
+            assertEquals(DataState.STATE.FETCH_FAILED, f.import().state)
+            val applier = TimetableSourceApplier(f.application, f.preferences, f.changes, TimetableMutationLock(), f.database)
+            assertThrows(IllegalStateException::class.java) { applier.adoptHeldBatch(batch) }
+            assertThrows(IllegalStateException::class.java) {
+                applier.applyPendingConfirmations(otherRows.map { it.fingerprint }.toSet(), emptySet())
+            }
+            assertEquals("B202", f.events().single().place)
+            assertEquals(others, f.changes.currentState().pendingUpdates)
+        }
+    }
+
+    @Test fun confirmedSourceCanReplaceAnObsoleteBatchOnlyOnItsOwnTable() = runBlocking {
+        TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
+            val owner = f.importLab()
+            val table = f.tables().single().id
+            val source = SourceTimetableStore(f.database)
+            val old = requireNotNull(source.state(owner, table))
+            source.save("foreign", table, old)
+            assertEquals(DataState.STATE.SUCCESS, f.import().state)
+            val batch = TimetableHeldBatch(1L, term().id, "another-table", "other", "code", 1L, emptyList(),
+                1, 1, 0, old.accepted, ownerKey = "foreign")
+            f.fetchCourses = { DataState(listOf(course("Networks").apply { code = "CS205"; dow = 2 })) }
+            f.changes.recordHeldBatch(batch)
+            assertEquals(TimetableCheckResult.OTHER_BATCH, f.manualCheck(table))
+            f.checkRejected()
+            assertEquals(batch, f.changes.currentState().heldBatch)
+            f.changes.recordHeldBatch(batch.copy(timetableId = table))
+            assertEquals(TimetableCheckResult.PENDING, f.manualCheck(table))
+            val next = requireNotNull(f.changes.currentState().forDisplay(owner, listOf(table)).heldBatch)
+            assertEquals(owner, next.ownerKey)
+            assertEquals("Networks", next.courses.single().name)
+            assertEquals(old, source.state("foreign", table))
+            assertEquals("B101", f.events().single().place)
+        }
+    }
+
+    @Test fun committedReplacementRecoversBothSelectionAndReminderCleanupAfterFileFailure() = runBlocking {
+        TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
+            val owner = f.importLab()
+            val table = f.tables().single().id
+            f.labAt("B202")
+            f.refreshShenzhen()
+            val source = SourceTimetableStore(f.database)
+            source.save("foreign", table, requireNotNull(source.state(owner, table)))
+            val directory = f.application.filesDir.resolve("timetable_change")
+            android.system.Os.chmod(directory.absolutePath, 0b101000000)
+            try {
+                assertEquals(DataState.STATE.SUCCESS, f.import().state)
+                assertEquals("B202", f.events().single().place)
+                assertEquals(1, f.database.timetableChangeOutboxDao().pending().size)
+            } finally {
+                android.system.Os.chmod(directory.absolutePath, 0b111000000)
+            }
+            val recovery = TimetableChangeRecovery(f.application, f.database, f.changes, f.snapshots)
+            repeat(2) { assertTrue(recovery.recover()) }
+            assertTrue(f.database.timetableChangeOutboxDao().pending().isEmpty())
+            assertEquals(0, f.changes.currentState().pendingCount)
+            assertEquals(TimetableCheckResult.NO_PENDING, f.manualCheck(table))
+        }
+    }
+
     @Test fun mixedOrDeletedHistoryCannotReuseAnEarlierApproval() = runBlocking {
         TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
             val old = f.importLab()

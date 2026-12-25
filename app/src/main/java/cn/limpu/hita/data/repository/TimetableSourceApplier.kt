@@ -84,6 +84,7 @@ class TimetableSourceApplier internal constructor(
     /** 持锁后重新核对，旧弹窗不能采纳或丢弃其他课表、新批次或新账号的数据。 */
     private fun checkedBatch(expected: TimetableHeldBatch?): TimetableHeldBatch {
         val batch = changeStore.currentState().heldBatch ?: error("没有待处理的课表源数据")
+        verifySelectedSource(batch.timetableId, batch.ownerKey)
         if (!batch.ownerKey.isNullOrBlank()) {
             check(batch.ownerKey == easPreferenceSource.teachingOwner.current)
         }
@@ -92,6 +93,15 @@ class TimetableSourceApplier internal constructor(
                 batch.termId == expected.termId && batch.promptKey() == expected.promptKey())
         }
         return batch
+    }
+
+    // 已打开的旧弹窗也必须服从后续手动导入所确认的来源。
+    private fun verifySelectedSource(table: String, owner: String?) {
+        val selected = changeStore.currentState().syncOwners[table] ?: return
+        val dao = database.timetableVersionDao()
+        check(selected == owner && selected == easPreferenceSource.teachingOwner.current &&
+            changeStore.confirmedSource(table, dao.removalOwners(table)) == selected &&
+            selected in dao.sourceOwners(table)) { "课表来源已变化，请重新检查" }
     }
 
     /** 保留当前课表：丢弃整批挂起的源端数据，并为缺失课建立 veto 追踪避免反复询问。 */
@@ -117,13 +127,17 @@ class TimetableSourceApplier internal constructor(
     fun applyPendingConfirmations(adopted: Set<String>, remember: Collection<String>) {
         recovery.commit {
             val state = changeStore.currentState()
-            if (state.pendingUpdates.isNotEmpty()) {
-                for ((timetableId, group) in state.pendingUpdates.groupBy { it.timetableId }) {
-                    applyPendingGroup(timetableId, group, adopted)
+            val handled = adopted + remember
+            val updates = state.pendingUpdates.filter { update -> update.rows.any { it.fingerprint in handled } }
+            if (updates.isNotEmpty()) {
+                for ((timetableId, group) in updates.groupBy { it.timetableId }) {
+                    group.forEach { verifySelectedSource(timetableId, it.ownerKey) }
+                    val selected = group.filter { update -> update.rows.any { it.fingerprint in adopted } }
+                    if (selected.isNotEmpty()) applyPendingGroup(timetableId, selected, adopted)
                 }
-                SourceTimetableStore(database).resolve(state.pendingUpdates, adopted + remember,
+                SourceTimetableStore(database).resolve(updates, handled,
                     easPreferenceSource.teachingOwner.current)
-                changeStore.consumePendingRows(state.pendingRevision, adopted + remember)
+                changeStore.consumePendingRows(state.pendingRevision, handled)
             }
             changeStore.rememberIgnored(remember)
         }

@@ -2316,7 +2316,7 @@
     <string name="timetable_check_batch">其他课表有整批变更待确认，请先处理后再检查</string>
     <string name="timetable_check_owner">当前登录信息与课表归属不匹配，已保留原表。请使用原教务账号和登录方式</string>
     <string name="timetable_owner_missing">旧课表缺少可核实的导入记录，无法恢复关联，已保留原表</string>
-    <string name="timetable_owner_conflict">课表历史中有多份归属记录，无法安全恢复关联，已保留原表</string>
+    <string name="timetable_owner_conflict">课表有多份归属记录，已保留原表。请核对原教务账号，确认可以覆盖后重新导入本学期课表</string>
     <string name="timetable_owner_changed">登录状态或课表记录已变化，已保留原表，请重新检查</string>
     <string name="timetable_recovery_title">恢复旧课表关联？</string>
     <string name="timetable_recovery_body">已核实「%1$s」与当前深圳教务学号一致。恢复后会重新检查课表，课程变更仍需单独确认。</string>

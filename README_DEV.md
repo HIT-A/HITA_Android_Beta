@@ -77,7 +77,15 @@ try {
 }
 ```
 
-3. 在 `app/build/reports/androidTests/connected/` 检查该用例实际执行 1 项、跳过 0 项、失败 0 项。预期首次导入 7 个课次，接口拒绝或数据残缺时保留原表，同时调课、换教室和更换教师时出现 6 条待确认记录，采纳后再次检查无待确认记录。普通 CI 的跳过结果不能代替设备联调。
+3. 在 `app/build/reports/androidTests/connected/` 核对 `MockJwLoopbackTest` 实际执行 3 项、跳过 0 项、失败 0 项。普通 CI 默认跳过这组联调。
+
+| 用例 | 操作与预期 |
+| --- | --- |
+| `replayWithRealParserAndIsolatedDatabase` | 从 `before` 导入 7 个课次。接口拒绝或数据残缺时保留原表。切到 `changed` 后有 6 条变更，重复检查不增加，采纳后清零。 |
+| `replaceSingleOwner` | 从 `before` 切到 `rooms`，出现 4 条换教室提醒。手动覆盖导入 `rooms` 后，旧提醒清零，再次检查也不出现。 |
+| `replaceWithConflictingHistory` | 在上一步覆盖前给同一张表加入另一份模拟归属记录。检查应先报告冲突。用已有导入记录的原账号手动覆盖后，旧提醒清零，另一份来源记录保持不变。 |
+
+两项覆盖测试最后都切到 `changed`，应只提示 1 次调课和 1 次换教师，采纳后再次检查为零。
 
 ## 构建
 

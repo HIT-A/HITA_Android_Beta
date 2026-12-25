@@ -202,7 +202,7 @@ class EASRepository @Inject internal constructor(
         timetableMutationLock = timetableMutationLock,
         timetableChangeStore = timetableChangeStore,
         timetablePreferenceSource = timetablePreferenceSource,
-        appContext = appContext,
+        appContext = application,
         authEpoch = authEpoch,
         tokenStateLock = tokenStateLock,
         autoImportInProgress = autoImportInProgress,

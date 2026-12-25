@@ -61,6 +61,7 @@ data class TimetableChangeState(
     val pendingUpdates: List<PendingCourseUpdate> = emptyList(),
     val pendingRevision: Long = 0L,
     val shownPromptKeys: Set<String> = emptySet(),
+    val syncOwners: Map<String, String> = emptyMap(),
 ) {
     val pendingCount: Int
         get() = pendingUpdates.sumOf { it.rows.size } +
@@ -70,10 +71,12 @@ data class TimetableChangeState(
     internal fun forDisplay(owner: String?, tableIds: List<String>): TimetableChangeState =
         copy(
             pendingUpdates = pendingUpdates.filter {
-                !owner.isNullOrBlank() && it.ownerKey == owner && it.timetableId in tableIds
+                !owner.isNullOrBlank() && it.ownerKey == owner && it.timetableId in tableIds &&
+                    syncOwners.getOrDefault(it.timetableId, owner) == owner
             },
             heldBatch = heldBatch?.takeIf {
-                !owner.isNullOrBlank() && it.ownerKey == owner && it.timetableId in tableIds
+                !owner.isNullOrBlank() && it.ownerKey == owner && it.timetableId in tableIds &&
+                    syncOwners.getOrDefault(it.timetableId, owner) == owner
             },
             decisions = emptyList(),
             info = null,
@@ -123,6 +126,9 @@ internal fun TimetableHeldBatch.promptKey(): String {
 @Singleton
 class TimetableChangeStore @Inject constructor(application: Application) {
 
+    // 只确认这一张表在当时的归属集合下使用哪个导入源，不更改任何账号或历史版本。
+    private data class SyncSource(val owner: String, val history: Set<String>)
+
     private data class PersistedState(
         val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
         val info: TimetableChangeInfo? = null,
@@ -135,6 +141,7 @@ class TimetableChangeStore @Inject constructor(application: Application) {
         val pendingRevision: Long = 0L,
         val appliedOperations: Set<String> = emptySet(),
         val shownPromptKeys: Set<String> = emptySet(),
+        val syncSources: Map<String, SyncSource> = emptyMap(),
     ) {
         fun toChangeState(): TimetableChangeState = TimetableChangeState(
             info = info?.let {
@@ -152,6 +159,7 @@ class TimetableChangeStore @Inject constructor(application: Application) {
             pendingUpdates = pendingUpdates.orEmpty(),
             pendingRevision = pendingRevision,
             shownPromptKeys = shownPromptKeys,
+            syncOwners = syncSources.mapValues { it.value.owner },
         )
     }
 
@@ -248,6 +256,7 @@ class TimetableChangeStore @Inject constructor(application: Application) {
             } else current.ignoredFingerprints,
             ignoredRevision = if (ignoredUnchanged) after.ignoredRevision else current.ignoredRevision,
             appliedOperations = current.appliedOperations + operationId,
+            syncSources = mergeUnchanged(current.syncSources, before.syncSources, after.syncSources),
         ))
     }
 
@@ -326,6 +335,16 @@ class TimetableChangeStore @Inject constructor(application: Application) {
             if (next == state.pendingUpdates) state else state.copy(pendingUpdates = next,
                 pendingRevision = maxOf(System.currentTimeMillis(), state.pendingRevision + 1))
         }
+    }
+
+    internal fun confirmedSource(table: String, owners: List<String>): String? = synchronized(lock) {
+        cached.syncSources[table]?.takeIf { it.history == owners.toSet() && it.owner in owners }?.owner
+    }
+
+    internal fun confirmSource(table: String, owner: String, owners: List<String>) = synchronized(lock) {
+        require(owner.isNotBlank() && owner in owners && owners.size > 1)
+        check(cached.syncSources[table]?.owner.let { it == null || it == owner }) { "课表已关联其他账号" }
+        mutate { it.copy(syncSources = it.syncSources + (table to SyncSource(owner, owners.toSet()))) }
     }
 
     internal fun discardReplacedSource(owner: String, table: String) = synchronized(lock) {
@@ -535,6 +554,7 @@ class TimetableChangeStore @Inject constructor(application: Application) {
             ignoredFingerprints = parsed.ignoredFingerprints.orEmpty(),
             appliedOperations = parsed.appliedOperations.orEmpty(),
             shownPromptKeys = parsed.shownPromptKeys.orEmpty(),
+            syncSources = parsed.syncSources.orEmpty(),
         )
         // Historical schemas have incompatible transient rows; their veto memory remains valid.
         return if (normalized.schemaVersion == CURRENT_SCHEMA_VERSION) normalized else normalized.copy(
