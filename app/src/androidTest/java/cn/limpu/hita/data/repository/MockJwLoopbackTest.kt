@@ -2,6 +2,7 @@ package cn.limpu.hita.data.repository
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import cn.limpu.hita.data.model.eas.CourseItem
 import cn.limpu.hita.data.model.eas.EASToken
 import cn.limpu.hita.data.source.web.eas.EASWebSource
 import com.limpu.component.data.DataState
@@ -181,6 +182,101 @@ class MockJwLoopbackTest {
         f.decide(adopt = true)
         assertEquals(TimetableCheckResult.NO_PENDING, refresh("moved"))
         assertEquals(7, f.events().size)
+    }
+
+    @Test fun movingMondayOntoKeptWednesdayPreservesFriday() = overlap(add = false, adopt = true)
+    @Test fun addingKeptWednesdayDoesNotDuplicateIt() = overlap(add = true, adopt = true)
+    @Test fun decliningAnOverlapKeepsTheActualLocalLessons() = overlap(add = false, adopt = false)
+
+    private fun overlap(add: Boolean, adopt: Boolean) = replay { f, refresh, _ ->
+        fun mathTimes() = f.events().filter { it.place == "A212" }.map { it.from.time }.sorted()
+        val original = mathTimes()
+        assertEquals(2, original.size)
+        val load = f.fetchCourses
+        lateinit var friday: CourseItem
+        f.fetchCourses = { term ->
+            load(term).also { response ->
+                friday = requireNotNull(response.data).single { it.classroom == "A212" && it.begin == 9 }
+            }
+        }
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+        val fridayTime = requireNotNull(f.changes.currentState().pendingUpdates.single().rows.single().afterLesson).fromMillis
+        f.decide(adopt = false)
+
+        // 合并两份 MockJW 解析结果。教务保留周五，又把周一调到周三，或额外增加周三。
+        f.fetchCourses = { term ->
+            load(term).also { response ->
+                response.data = requireNotNull(response.data).filterNot {
+                    !add && it.classroom == "A212" && it.dow == 1
+                } + friday
+            }
+        }
+        assertEquals(TimetableCheckResult.PENDING, refresh("before"))
+        val update = f.changes.currentState().pendingUpdates.single()
+        assertTrue(update.localChanged)
+        assertEquals(fridayTime, update.rows.single().afterLesson?.fromMillis)
+        assertEquals(original, mathTimes())
+        f.decide(adopt)
+        val expected = when {
+            !adopt -> original
+            add -> original + fridayTime
+            else -> listOf(original.last(), fridayTime)
+        }
+        assertEquals(expected, mathTimes())
+        assertEquals(5 + expected.size, f.events().size)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("before"))
+        assertEquals(expected, mathTimes())
+    }
+
+    @Test fun acceptingAnOldOfferRequiresFreshLocalComparison() = oldOffer(adopt = true)
+    @Test fun decliningAnOldOfferRetainsTheActualLesson() = oldOffer(adopt = false)
+
+    private fun oldOffer(adopt: Boolean) = replay { f, refresh, _ ->
+        val original = f.events().map { it.id }.toSet()
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+        val move = f.changes.currentState().pendingUpdates.single().rows.single()
+        f.decide(adopt = false)
+        val load = f.fetchCourses
+        f.fetchCourses = { term ->
+            load(term).also { response ->
+                requireNotNull(response.data).single { it.classroom == "A212" && it.begin == 9 }.classroom = "B303"
+            }
+        }
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+
+        // 旧版已保留周三，但待处理的提醒只有周五 A212 → 周五 B303。
+        val owner = f.preferences.teachingOwner.current
+        val table = f.tables().single().id
+        val termId = f.changes.currentState().pendingUpdates.single().termId
+        val store = SourceTimetableStore(f.database)
+        val source = requireNotNull(store.state(owner, table)).copy(retained = null)
+        val legacy = SourceTimetableDiff.evaluate(source, source.observed, 1L, owner, table, termId)
+        store.save(owner, table, legacy.state)
+        f.changes.rememberIgnored(listOf(move.fingerprint))
+        f.changes.recordPendingUpdates(legacy.updates)
+        val old = legacy.updates.single().rows.single()
+        assertEquals(move.afterLesson, old.beforeLesson)
+
+        // 无须教务在线。首次处理只重新生成提醒，旧选择不得直接操作当前课程。
+        f.fetchCourses = { error("重新比较旧提醒不应访问网络") }
+        f.decide(adopt)
+        assertEquals(original, f.events().map { it.id }.toSet())
+        val fresh = f.changes.currentState().pendingUpdates.single().rows.single()
+        assertNotEquals(old.fingerprint, fresh.fingerprint)
+        assertEquals(move.beforeLesson, fresh.beforeLesson)
+        assertEquals(old.afterLesson, fresh.afterLesson)
+        f.decide(adopt)
+        if (adopt) assertEquals(1, f.events().count { it.place == "B303" && it.fromNumber == 9 })
+        else assertEquals(original, f.events().map { it.id }.toSet())
+        assertEquals(0, f.changes.currentState().pendingCount)
+
+        // 后续教务又改回周五 A212，两条路径都应能采纳。
+        f.fetchCourses = load
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+        f.decide(adopt = true)
+        assertEquals(listOf(7, 9), f.events().filter { it.place == "A212" }.map { it.fromNumber }.sorted())
+        assertEquals(7, f.events().size)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("moved"))
     }
 
     @Test fun replaceSingleOwner() = replaceRooms(mixed = false)

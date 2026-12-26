@@ -30,6 +30,8 @@ data class PendingChangeRow(
     // 用户曾保留本地课次时，展示和采纳使用 beforeLesson，推进教务记录使用这个原值。
     val sourceBeforeLesson: MergeLesson? = null,
     val sourceFingerprint: String? = null,
+    // 教务又排回了保留的时段。afterLesson 是本地还缺的课，原始目标仅用于推进教务记录。
+    val sourceAfterLesson: MergeLesson? = null,
 )
 
 data class PendingCourseUpdate(
@@ -53,6 +55,23 @@ data class PendingCourseUpdate(
 }
 
 object CourseChangeConfirm {
+    private const val STALE_LESSON = "本地课程已修改，请重新比较后决定"
+
+    // 只比较同一门课。不能用 distinct 丢弃合法的重复课次，也不能用已有重叠掩盖新增重叠。
+    internal fun introducesOverlap(
+        original: List<MergeLesson>, incoming: List<MergeLesson>, result: List<MergeLesson>,
+    ): Boolean {
+        fun <K> exceeds(key: (MergeLesson) -> K): Boolean {
+            val previous = original.groupingBy(key).eachCount()
+            val allowed = incoming.groupingBy(key).eachCount()
+            return result.groupingBy(key).eachCount().any { (slot, count) ->
+                count > 1 && count > previous.getOrDefault(slot, 0) && count > allowed.getOrDefault(slot, 0)
+            }
+        }
+        return exceeds { it } || exceeds { it.fromMillis to it.toMillis }
+    }
+
+
     fun fingerprint(
         courseKey: String,
         kind: PendingChangeKind,
@@ -165,22 +184,21 @@ object CourseChangeConfirm {
         if (rows.any { it.isOccurrenceChange() }) {
             val selected = rows.filter { it.fingerprint in adopted }
             if (selected.isEmpty()) return local
-            val lessons = local?.lessons.orEmpty().toMutableList()
-            selected.forEach { row ->
+            val original = local?.lessons.orEmpty()
+            val lessons = original.toMutableList()
+            // 先消耗所有原课次，再放入目标。上一行新增的课次不能冒充下一行的原课次。
+            for (row in selected) {
                 val before = row.beforeLesson
-                if (before != null) {
-                    if (row.sourceBeforeLesson != null) {
-                        check(lessons.count { it == before } == 1 && row.sourceBeforeLesson !in lessons &&
-                            (row.afterLesson == null || row.afterLesson !in lessons)) {
-                            "本地课程已修改，请重新比较后决定"
-                        }
-                    }
-                    val index = lessons.indexOf(before)
-                    check(index >= 0) { "本地课程已修改，请重新比较后决定" }
-                    lessons.removeAt(index)
+                if (row.sourceBeforeLesson != null || row.sourceAfterLesson != null) {
+                    check((before == null || original.count { it == before } == 1) &&
+                        (row.sourceBeforeLesson == null || row.sourceBeforeLesson !in original) &&
+                        (row.sourceAfterLesson == null || original.count { it == row.sourceAfterLesson } == 1) &&
+                        (row.afterLesson == null || row.afterLesson !in original)) { STALE_LESSON }
                 }
-                row.afterLesson?.let(lessons::add)
+                if (before != null) check(lessons.remove(before)) { STALE_LESSON }
             }
+            selected.mapNotNullTo(lessons) { it.afterLesson }
+            check(!introducesOverlap(original, incoming.lessons, lessons)) { STALE_LESSON }
             return (local ?: incoming).copy(lessons = lessons.sortedBy { it.fromMillis })
         }
         if (local == null) {

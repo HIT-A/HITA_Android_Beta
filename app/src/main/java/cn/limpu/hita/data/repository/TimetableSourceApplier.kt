@@ -130,13 +130,21 @@ class TimetableSourceApplier internal constructor(
             val handled = adopted + remember
             val updates = state.pendingUpdates.filter { update -> update.rows.any { it.fingerprint in handled } }
             if (updates.isNotEmpty()) {
+                updates.forEach { verifySelectedSource(it.timetableId, it.ownerKey) }
+                val sources = SourceTimetableStore(database)
+                val owner = easPreferenceSource.teachingOwner.current
+                val ignored = changeStore.ignoredFingerprints()
+                val revised = sources.recheckPending(updates, owner, ignored)
+                if (revised.isNotEmpty()) {
+                    // 旧弹窗的选择不能授权另一组调整。整批留待用户核对，已撤回的变更直接消除。
+                    changeStore.recordPendingUpdates(state.pendingUpdates.mapNotNull { revised.getOrDefault(it, it) })
+                    return@commit
+                }
                 for ((timetableId, group) in updates.groupBy { it.timetableId }) {
-                    group.forEach { verifySelectedSource(timetableId, it.ownerKey) }
                     val selected = group.filter { update -> update.rows.any { it.fingerprint in adopted } }
                     if (selected.isNotEmpty()) applyPendingGroup(timetableId, selected, adopted)
                 }
-                SourceTimetableStore(database).resolve(updates, handled, remember.toSet() - adopted,
-                    easPreferenceSource.teachingOwner.current, changeStore.ignoredFingerprints())
+                sources.resolve(updates, handled, remember.toSet() - adopted, owner, ignored)
                 changeStore.consumePendingRows(state.pendingRevision, handled)
             }
             val occurrences = updates.filter { !it.ownerKey.isNullOrBlank() }.flatMap { it.rows }

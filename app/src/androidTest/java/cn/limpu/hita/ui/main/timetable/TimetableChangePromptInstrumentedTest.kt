@@ -14,6 +14,9 @@ import androidx.test.uiautomator.Until
 import cn.limpu.hita.R
 import cn.limpu.hita.data.repository.*
 import cn.limpu.hita.ui.design.HitaComposeTheme
+import java.io.File
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.*
 import org.junit.Test
@@ -35,15 +38,85 @@ class TimetableChangePromptInstrumentedTest {
             local.copy(lessons = listOf(next)), listOf(row), "owner")
     }
 
+    private fun repeatedMove(): PendingCourseUpdate {
+        fun at(day: Int, hour: Int, minute: Int) = LocalDateTime.of(2026, 12, day, hour, minute)
+            .atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val old = MergeLesson("离散数学", "A212", "周老师", at(23, 16, 0), at(23, 17, 45), 7, 2, 17)
+        val next = old.copy(place = "B303", teacher = "李老师", fromMillis = at(25, 18, 45),
+            toMillis = at(25, 20, 30), fromNumber = 9)
+        val source = next.copy(place = old.place, teacher = old.teacher)
+        val course = MergeCourse("math", old.name, "MA", listOf(source))
+        val row = PendingChangeRow("again", "MA", old.name, PendingChangeKind.LESSON_MOVED,
+            "0", 0, 9, 2, "", "", old, next, sourceBeforeLesson = source)
+        return PendingCourseUpdate("term", "table", "MA", "math", old.name, false, course,
+            course.copy(lessons = listOf(next)), listOf(row), "owner")
+    }
+
+    private fun find(text: String) = requireNotNull(device.wait(Until.findObject(By.text(text)), 5_000)) {
+        "未找到 $text"
+    }
+
+    private fun withDialog(
+        updates: List<PendingCourseUpdate>, dark: Boolean = false, action: () -> Unit,
+    ): Pair<Set<String>, Set<String>>? {
+        var result: Pair<Set<String>, Set<String>>? = null
+        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContentView(ComposeView(activity).apply {
+                    setContent {
+                        HitaComposeTheme(darkTheme = dark) {
+                            var open by androidx.compose.runtime.remember { mutableStateOf(true) }
+                            if (open) SourceOccurrenceChangesDialog(updates, { open = false },
+                                { adopted, ignored -> result = adopted to ignored })
+                        }
+                    }
+                })
+            }
+            action()
+            assertTrue(device.wait(Until.gone(By.text(context.getString(R.string.timetable_change_dialog_title))), 5_000))
+        }
+        return result
+    }
+
+    @Test fun repeatedMoveShowsBothSchedulesAndRequiresAnExplicitDecision() {
+        for (dark in listOf(false, true)) {
+            val result = withDialog(listOf(repeatedMove()), dark) {
+                assertTrue(find("原安排").visibleCenter.x < find("新安排").visibleCenter.x)
+                listOf("12 月 23 日", "12 月 25 日", "周三", "周五", "16:00–17:45", "18:45–20:30",
+                    "A212", "B303", "周老师", "李老师").forEach { find(it) }
+                if (InstrumentationRegistry.getArguments().getString("timetableScreenshot") == "true") {
+                    val theme = if (dark) "dark" else "light"
+                    device.waitForIdle()
+                    assertTrue(device.takeScreenshot(File(context.cacheDir, "occurrence-$theme.png")))
+                }
+                find(if (dark) "保留原安排" else "接受调课").click()
+            }
+            if (dark) assertEquals(emptySet<String>() to setOf("again"), result)
+            else assertEquals(setOf("again") to emptySet<String>(), result)
+        }
+    }
+
+    @Test fun untouchedProtectedChangesStayPendingWhenAnotherLessonIsAccepted() {
+        val repeated = repeatedMove()
+        val clash = change("D404").copy(localChanged = true)
+        val result = withDialog(listOf(repeated, clash, change("B202"))) {
+            find("应用所选").click()
+        }
+        assertEquals(setOf("place-B202") to emptySet<String>(), result)
+    }
+
+    @Test fun closeLeavesRepeatedOfferUndecided() {
+        assertNull(withDialog(listOf(repeatedMove())) { find("关闭").click() })
+    }
+
     @Test fun uncheckedLessonSurvivesPauseAndRefreshAndANewBatchRemainsAccessible() {
         val original = change("B202")
-        var state by mutableStateOf(TimetableChangeState(pendingUpdates = listOf(original)))
+        val other = repeatedMove()
+        var state by mutableStateOf(TimetableChangeState(pendingUpdates = listOf(original, other)))
         var active by mutableStateOf(true)
         val shown = AtomicInteger()
         val ignoredRows = AtomicInteger()
         val title = By.text(context.getString(R.string.timetable_change_dialog_title))
-        val checked = By.clazz("android.widget.CheckBox").checked(true)
-        val unchecked = By.clazz("android.widget.CheckBox").checked(false)
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.setContentView(ComposeView(activity).apply {
@@ -60,17 +133,16 @@ class TimetableChangePromptInstrumentedTest {
                     }
                 })
             }
-            device.wait(Until.findObject(checked), 5_000).click()
-            assertTrue(device.wait(Until.hasObject(unchecked), 5_000))
+            find("保留原安排").click()
+            device.waitForIdle()
             scenario.onActivity { active = false }
             assertTrue(device.wait(Until.gone(title), 5_000))
             scenario.onActivity {
                 state = state.copy(pendingUpdates = listOf(original.copy(
-                    incoming = original.incoming.copy(subjectId = "refetched"))))
+                    incoming = original.incoming.copy(subjectId = "refetched")), other))
                 active = true
             }
-            assertTrue(device.wait(Until.hasObject(unchecked), 5_000))
-            device.wait(Until.findObject(By.text(context.getString(R.string.timetable_change_apply_selected))), 5_000).click()
+            find("应用所选").click()
             assertTrue(device.wait(Until.gone(title), 5_000))
             assertEquals(1, shown.get())
             assertEquals(1, ignoredRows.get())

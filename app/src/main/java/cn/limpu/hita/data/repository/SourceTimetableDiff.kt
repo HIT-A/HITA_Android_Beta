@@ -87,9 +87,17 @@ object SourceTimetableDiff {
         if (state == null) return result
         val bySubject = local.associate { it.subjectId to it.lessons }
         val retained = restoreRetained(state, owner, table, term, bySubject, ignored)
-        val matches = retained.groupBy { it.courseKey }
+        return compareWithLocal(result.state.copy(retained = retained), result.updates, bySubject)
+    }
+
+    /** 首次处理旧提醒也走同一套转换；只使用当时已确认的差异，不增加缺课观察次数。 */
+    internal fun compareWithLocal(
+        state: SourceTimetableState, changes: List<PendingCourseUpdate>,
+        bySubject: Map<String, List<MergeLesson>>,
+    ): SourceTimetableEvaluation {
+        val matches = state.retained.orEmpty().groupBy { it.courseKey }
         val aligned = mutableSetOf<String>()
-        val pending = result.updates.mapNotNull { update ->
+        val pending = changes.mapNotNull { update ->
             val actual = bySubject[update.subjectId].orEmpty()
             val previous = update.local?.lessons.orEmpty()
             val next = update.incoming.lessons
@@ -107,8 +115,44 @@ object SourceTimetableDiff {
                     actual.count { it == link.local } == 1 && link.source !in actual &&
                     links.count { it.local == link.local || it.source == link.source } == 1
             }.associate { it.source to it.local }
-            var conflict = false
+            // 原来保留了周三、拒绝周五。若周五仍在且周三重新出现，周三已经有了，
+            // 用户实际缺少的是周五。只在来源和本地都能唯一匹配时改写目标。
+            val returned = verified.filter { (source, kept) ->
+                next.count { it == source } == 1 && next.count { it == kept } == 1
+            }.entries.associate { (source, kept) -> kept to source }
+            // 同周有多次调课时，教务差异可能把撤回拆为“加回原课”和“缺少新课”。
+            // 原课本就在本地。先保留缺课观察期，待删除确认后同时结清两条教务差异。
+            val reversions = mutableSetOf<String>()
+            val combined = mutableMapOf<String, PendingChangeRow>()
+            for ((source, kept) in verified) {
+                if (source in next || next.count { it == kept } != 1) continue
+                val added = update.rows.singleOrNull { it.beforeLesson == null && it.afterLesson == kept } ?: continue
+                val removed = update.rows.singleOrNull { it.beforeLesson == source }
+                val changed = removed?.afterLesson
+                if (changed != null) {
+                    // “周三加回”和“周五换教室”只能一起处理。本地已有周三，实际只需新增换过教室的周五。
+                    if (changed !in actual && next.count { it == changed } == 1) {
+                        combined[added.fingerprint] = added.copy(
+                            afterLesson = changed, after = removed.after, fromNumber = changed.fromNumber,
+                            lastNumber = changed.lastNumber, sourceBeforeLesson = source, sourceAfterLesson = kept,
+                            fingerprint = added.fingerprint + "\u001f" + removed.fingerprint,
+                            sourceFingerprint = added.fingerprint,
+                        )
+                        reversions += removed.fingerprint
+                    }
+                    continue
+                }
+                reversions += added.fingerprint
+                if (removed != null) {
+                    reversions += removed.fingerprint
+                    aligned += added.fingerprint
+                    aligned += removed.fingerprint
+                }
+            }
+            var conflict = combined.isNotEmpty()
             val rows = update.rows.mapNotNull row@{ row ->
+                if (row.fingerprint in reversions) return@row null
+                combined[row.fingerprint]?.let { return@row it }
                 val before = row.beforeLesson
                 val after = row.afterLesson
                 val kept = before?.let(verified::get)
@@ -116,26 +160,41 @@ object SourceTimetableDiff {
                     aligned += row.fingerprint
                     return@row null
                 }
-                if (kept == null) return@row row
-                if (kept in next || (after != null && (after in actual || next.count { it == after } != 1))) {
+                val restored = after?.let(returned::get)
+                if (kept == null && restored == null) return@row row
+                val localBefore = kept ?: before
+                val localAfter = restored ?: after
+                if ((kept != null && kept in next) ||
+                    (localAfter != null && (localAfter in actual || next.count { it == localAfter } != 1))) {
                     conflict = true
                     return@row row
                 }
+                if (restored != null) conflict = true
                 val kind = when {
-                    after == null -> PendingChangeKind.LESSON_REMOVED
-                    kept.fromMillis != after.fromMillis || kept.toMillis != after.toMillis -> PendingChangeKind.LESSON_MOVED
+                    localBefore == null -> PendingChangeKind.LESSON_ADDED
+                    localAfter == null -> PendingChangeKind.LESSON_REMOVED
+                    localBefore.fromMillis != localAfter.fromMillis || localBefore.toMillis != localAfter.toMillis ->
+                        PendingChangeKind.LESSON_MOVED
                     else -> PendingChangeKind.LESSON_DETAILS
                 }
-                val localJson = gson.toJson(kept)
-                row.copy(beforeLesson = kept, before = localJson, sourceBeforeLesson = before, kind = kind,
-                    sourceFingerprint = row.fingerprint, fingerprint = row.fingerprint + "\u001f" + localJson)
+                val from = localBefore?.let(gson::toJson).orEmpty()
+                val to = localAfter?.let(gson::toJson).orEmpty()
+                val slot = requireNotNull(localAfter ?: localBefore)
+                row.copy(beforeLesson = localBefore, before = from, afterLesson = localAfter, after = to, kind = kind,
+                    fromNumber = slot.fromNumber, lastNumber = slot.lastNumber,
+                    sourceBeforeLesson = before.takeIf { kept != null },
+                    sourceAfterLesson = after.takeIf { restored != null }, sourceFingerprint = row.fingerprint,
+                    fingerprint = row.fingerprint + "\u001f" + from + if (restored != null) "\u001f" + to else "")
             }
             val expected = previous.map { verified[it] ?: it }
-            update.copy(rows = rows, localChanged = conflict || update.local != null && !sameLessons(actual, expected))
+            val preview = actual.toMutableList()
+            rows.forEach { it.beforeLesson?.let(preview::remove) }
+            rows.mapNotNullTo(preview) { it.afterLesson }
+            update.copy(rows = rows, localChanged = conflict || update.local != null && !sameLessons(actual, expected) ||
+                CourseChangeConfirm.introducesOverlap(actual, next, preview))
                 .takeIf { rows.isNotEmpty() }
         }
-        val compared = result.state.copy(retained = retained)
-        val advanced = if (aligned.isEmpty()) compared else resolve(compared, result.updates, aligned)
+        val advanced = if (aligned.isEmpty()) state else resolve(state, changes, aligned)
         return SourceTimetableEvaluation(advanced, pending)
     }
 
@@ -175,10 +234,18 @@ object SourceTimetableDiff {
             if (rows.isEmpty()) return@forEach
             val index = accepted.indexOfFirst { (state.courseKeys.orEmpty()[it.subjectId] ?: courseKey(it, accepted)) == update.courseKey }
             val current = accepted.getOrNull(index)
-            val sourceRows = rows.map { row ->
+            val sourceRows = rows.flatMap { row ->
                 val source = row.sourceBeforeLesson ?: row.beforeLesson
-                retained.removeAll { it.courseKey == update.courseKey && it.source == source }
-                if (row.sourceBeforeLesson == null) row else row.copy(beforeLesson = source, sourceBeforeLesson = null)
+                retained.removeAll {
+                    it.courseKey == update.courseKey && (it.source == source ||
+                        (row.sourceAfterLesson != null && it.local == row.sourceAfterLesson && it.source == row.afterLesson))
+                }
+                val raw = row.copy(beforeLesson = source, afterLesson = row.sourceAfterLesson ?: row.afterLesson,
+                    sourceBeforeLesson = null, sourceAfterLesson = null)
+                if (row.beforeLesson == null && source != null && row.sourceAfterLesson != null) {
+                    // 本地一条新增对应两条教务变化，必须同时结清，不能只记住其中一条。
+                    listOf(raw.copy(beforeLesson = null), raw.copy(afterLesson = row.afterLesson))
+                } else listOf(raw)
             }
             val patched = CourseChangeConfirm.applyRows(current, update.incoming, handled, sourceRows)
             rows.filter { it.fingerprint in kept }.mapNotNullTo(retained) { it.retention() }

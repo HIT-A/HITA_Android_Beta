@@ -143,6 +143,101 @@ class SourceTimetableDiffTest {
         }
     }
 
+    @Test fun aMoveOrAdditionOntoAKeptSlotDoesNotDuplicateIt() {
+        val mon = lesson()
+        val wed = lesson(3000)
+        val fri = lesson(5000)
+        val local = course(mon, wed)
+        val held = checkLocal(evaluate(null, listOf(local)).state, local, course(mon, fri)).decide(keep = true)
+        for (target in listOf(course(wed, fri), course(mon, wed, fri))) {
+            val result = checkLocal(held, local, target)
+            val change = result.updates.single()
+            val row = change.rows.single()
+            assertTrue(change.localChanged)
+            assertEquals(fri, row.afterLesson)
+            val id = setOf(row.fingerprint)
+            assertEquals(target, CourseChangeConfirm.applyRows(local, target, id, change.rows))
+            val accepted = result.decide(keep = false)
+            assertTrue(accepted.retained.orEmpty().isEmpty())
+            assertTrue(checkLocal(accepted, target, target).updates.isEmpty())
+            val declined = result.decide(keep = true)
+            assertTrue(checkLocal(declined, local, target).updates.isEmpty())
+            assertFalse(declined.retained.orEmpty().any { it.local == wed })
+            // 提示之后保留的那一节若已被删除，不能仍按原方案处理。
+            assertThrows(IllegalStateException::class.java) {
+                CourseChangeConfirm.applyRows(course(mon), target, id, change.rows)
+            }
+        }
+    }
+
+    @Test fun keepingTheReassignedMovePreservesTheRightPairForTheNextEdit() {
+        val local = course(lesson(), lesson(3000))
+        val held = checkLocal(evaluate(null, listOf(local)).state, local, course(lesson(), lesson(5000))).decide(true)
+        val refused = checkLocal(held, local, course(lesson(3000), lesson(5000))).decide(true)
+        val next = checkLocal(refused, local, course(lesson(3000), lesson(7000)))
+        val row = next.updates.single().rows.single()
+        assertEquals(lesson(), row.beforeLesson)
+        assertEquals(lesson(7000), row.afterLesson)
+    }
+
+    @Test fun aKeptSlotReturningAlongsideARoomChangeOffersOnlyTheMissingLesson() {
+        val wed = lesson()
+        val fri = lesson(3000)
+        val room = fri.copy(place = "B303")
+        val local = course(wed)
+        val held = checkLocal(evaluate(null, listOf(local)).state, local, course(fri)).decide(true)
+        val target = course(wed, room)
+        val result = checkLocal(held, local, target)
+        val change = result.updates.single()
+        val row = change.rows.single()
+        assertTrue(change.localChanged)
+        assertEquals(PendingChangeKind.LESSON_ADDED, row.kind)
+        assertNull(row.beforeLesson)
+        assertEquals(room, row.afterLesson)
+        assertEquals(target, CourseChangeConfirm.applyRows(local, target, setOf(row.fingerprint), change.rows))
+        for (keep in listOf(true, false)) {
+            val state = result.decide(keep)
+            assertEquals(target, state.accepted.single())
+            assertTrue(state.retained.orEmpty().isEmpty())
+            assertTrue(checkLocal(state, if (keep) local else target, target).updates.isEmpty())
+        }
+    }
+
+    @Test fun unpairedReturnWaitsForTheMissingSourceWithoutReaddingAnExistingLesson() {
+        val original = course(lesson(), lesson(3000))
+        val held = checkLocal(evaluate(null, listOf(original)).state, original, course(lesson(), lesson(5000))).decide(true)
+        // 同周多处变化不能猜测配对：教务恢复了已保留的周三，同时新增周六。
+        val target = course(lesson(), lesson(3000), lesson(7000))
+        fun compare(state: SourceTimetableState, time: Long) = SourceTimetableDiff.compareForImport(
+            state, listOf(target), time, "owner", "table", "term", listOf(original), emptySet())
+        val first = compare(held, 1)
+        assertEquals(lesson(7000), first.updates.single().rows.single().afterLesson)
+        assertEquals(1, first.state.missing.single().observations)
+        val second = compare(first.state, day)
+        val due = compare(second.state, 2 * day + 1)
+        assertTrue(due.state.missing.isEmpty())
+        assertTrue(due.state.retained.orEmpty().isEmpty())
+        assertEquals(lesson(7000), due.updates.single().rows.single().afterLesson)
+        assertTrue(checkLocal(due.decide(false), target, target).updates.isEmpty())
+    }
+
+    @Test fun finalSelectionCannotIntroduceAnExtraOccurrenceEvenFromAStaleOffer() {
+        val initial = course(lesson())
+        for (added in listOf(lesson(3000), lesson(3000).copy(place = "B102"))) {
+            val local = course(lesson(), added)
+            for (target in listOf(course(lesson(3000)), course(lesson(), lesson(3000)))) {
+                val update = evaluate(evaluate(null, listOf(initial)).state, listOf(target)).updates.single()
+                assertThrows(IllegalStateException::class.java) {
+                    CourseChangeConfirm.applyRows(local, target, setOf(update.rows.single().fingerprint), update.rows)
+                }
+            }
+        }
+        // 教务本来就有两条且仅缺一条时，正常新增仍可采纳。
+        val twice = course(lesson(), lesson())
+        val row = evaluate(evaluate(null, listOf(initial)).state, listOf(twice)).updates.single().rows.single()
+        assertEquals(twice, CourseChangeConfirm.applyRows(initial, twice, setOf(row.fingerprint), listOf(row)))
+    }
+
     @Test fun changedLocalOccurrenceRejectsStaleMoveRatherThanOverwriting() {
         val old = listOf(course(lesson()))
         val result = evaluate(SourceTimetableState(accepted = old, observed = old), listOf(course(lesson(3000))))

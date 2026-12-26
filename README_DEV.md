@@ -77,7 +77,7 @@ try {
 }
 ```
 
-3. 在 `app/build/reports/androidTests/connected/` 核对 `MockJwLoopbackTest` 实际执行 7 项、跳过 0 项、失败 0 项。普通 CI 默认跳过这组联调。
+3. 在 `app/build/reports/androidTests/connected/` 核对 `MockJwLoopbackTest` 实际执行 12 项、跳过 0 项、失败 0 项。普通 CI 默认跳过这组联调。下表的同周碰撞用例组合了两份 MockJW 解析结果。旧提醒用例在解析后修改教室，模拟新教室尚未同步的情况。
 
 | 用例 | 操作与预期 |
 | --- | --- |
@@ -86,6 +86,11 @@ try {
 | `aKeptMoveCanRevertAndBeProposedAgain` | 保留 `moved`，教务恢复 `before` 时不提示、不重写本地课。再次切到 `moved` 可正常采纳。 |
 | `canAcceptAnotherRoomAfterKeepingTheFirstChange` | 保留 `rooms`，在测试端把解析后的两个课次改到第三个教室。确认后只有这两个课次改动，再次检查为零。 |
 | `oldKeepsSurviveHandlingAnotherPendingCourseBeforeFirstRefresh` | 模拟升级后先处理另一门课的旧提醒。原来保留的教室仍能识别，教务撤回换教室时只剩教师变动。 |
+| `movingMondayOntoKeptWednesdayPreservesFriday` | 保留周三，教务又把周一移到周三。对照本地周一与尚缺的周五，采纳后周三、周五各一节。 |
+| `addingKeptWednesdayDoesNotDuplicateIt` | 保留周三，教务同时安排周一、周三和周五。采纳后同一节课只出现一次。 |
+| `decliningAnOverlapKeepsTheActualLocalLessons` | 明确保留当前两节课，再次检查不重复提醒。 |
+| `acceptingAnOldOfferRequiresFreshLocalComparison` | 从旧版本升级后直接采纳旧提醒。首次操作只在本地重新比对，确认新内容后才改课。 |
+| `decliningAnOldOfferRetainsTheActualLesson` | 离线处理同一课次的旧提醒，再次保留后仍能采纳后续变化。 |
 | `replaceSingleOwner` | 从 `before` 切到 `rooms`，出现 4 条换教室提醒。手动覆盖导入 `rooms` 后，旧提醒清零，再次检查也不出现。 |
 | `replaceWithConflictingHistory` | 在上一步覆盖前给同一张表加入另一份模拟归属记录。检查应先报告冲突。用已有导入记录的原账号手动覆盖后，旧提醒清零，另一份来源记录保持不变。 |
 
