@@ -104,6 +104,85 @@ class MockJwLoopbackTest {
         assertEquals(1, events.count { it.teacher == "示例教师丁" })
     }
 
+    private fun TimetableImportFlowHarness.decide(adopt: Boolean) {
+        val ids = changes.currentState().pendingUpdates.flatMap { it.rows }.map { it.fingerprint }.toSet()
+        assertTrue(ids.isNotEmpty())
+        TimetableSourceApplier(application, preferences, changes, TimetableMutationLock(), database)
+            .applyPendingConfirmations(if (adopt) ids else emptySet(), if (adopt) emptySet() else ids)
+    }
+
+    @Test fun revertedRoomsDoNotBlockAnUnrelatedMove() = replay { f, refresh, _ ->
+        assertEquals(TimetableCheckResult.PENDING, refresh("rooms"))
+        assertEquals(4, f.changes.currentState().pendingCount)
+        f.decide(adopt = false)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("rooms"))
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+        val move = f.changes.currentState().pendingUpdates.single().rows.single()
+        assertEquals(PendingChangeKind.LESSON_MOVED, move.kind)
+        f.decide(adopt = true)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("moved"))
+        assertEquals(listOf(7, 9), f.events().filter { it.place == "A212" }.map { it.fromNumber }.sorted())
+        assertEquals(2, f.events().count { it.place == "T5605" })
+        assertEquals(7, f.events().size)
+    }
+
+    @Test fun aKeptMoveCanRevertAndBeProposedAgain() = replay { f, refresh, _ ->
+        val original = f.events().map { it.id }.toSet()
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+        f.decide(adopt = false)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("before"))
+        assertEquals(original, f.events().map { it.id }.toSet())
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+        f.decide(adopt = true)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("moved"))
+    }
+
+    @Test fun canAcceptAnotherRoomAfterKeepingTheFirstChange() = replay { f, refresh, _ ->
+        assertEquals(TimetableCheckResult.PENDING, refresh("rooms"))
+        f.decide(adopt = false)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("rooms"))
+        // MockJW 每节课只提供两种教室。仅在本次测试对解析出的两个课次追加第三种安排。
+        val load = f.fetchCourses
+        f.fetchCourses = { term ->
+            load(term).also { response ->
+                response.data?.filter { it.classroom == "T2815" }?.forEach { it.classroom = "T9999" }
+            }
+        }
+        assertEquals(TimetableCheckResult.PENDING, refresh("rooms"))
+        val rows = f.changes.currentState().pendingUpdates.single().rows
+        assertEquals(2, rows.size)
+        assertTrue(rows.all { it.beforeLesson?.place == "T2102" && it.afterLesson?.place == "T9999" })
+        f.decide(adopt = true)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("rooms"))
+        assertEquals(2, f.events().count { it.place == "T9999" })
+        assertEquals(2, f.events().count { it.place == "T5605" })
+        assertEquals(7, f.events().size)
+    }
+
+    @Test fun oldKeepsSurviveHandlingAnotherPendingCourseBeforeFirstRefresh() = replay { f, refresh, _ ->
+        assertEquals(TimetableCheckResult.PENDING, refresh("rooms"))
+        val rooms = f.changes.currentState().pendingUpdates.flatMap { it.rows }.map { it.fingerprint }
+        f.decide(adopt = false)
+        assertEquals(TimetableCheckResult.PENDING, refresh("changed"))
+        assertEquals(2, f.changes.currentState().pendingCount)
+
+        // 模拟旧安装升级时的存储：教室曾被保留，只留下旧指纹，另一门课的提醒尚未处理。
+        val owner = f.preferences.teachingOwner.current
+        val table = f.tables().single().id
+        val store = SourceTimetableStore(f.database)
+        store.save(owner, table, requireNotNull(store.state(owner, table)).copy(retained = null))
+        f.changes.rememberIgnored(rooms)
+        f.decide(adopt = true)
+        assertEquals(4, requireNotNull(store.state(owner, table)).retained.orEmpty().size)
+        f.changes.clearIgnoredFingerprints()
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("changed"))
+        assertEquals(TimetableCheckResult.PENDING, refresh("moved"))
+        assertEquals(1, f.changes.currentState().pendingCount) // 只有教师恢复，四次教室恢复不应提示
+        f.decide(adopt = true)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("moved"))
+        assertEquals(7, f.events().size)
+    }
+
     @Test fun replaceSingleOwner() = replaceRooms(mixed = false)
     @Test fun replaceWithConflictingHistory() = replaceRooms(mixed = true)
 

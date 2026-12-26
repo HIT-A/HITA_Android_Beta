@@ -135,11 +135,13 @@ class TimetableSourceApplier internal constructor(
                     val selected = group.filter { update -> update.rows.any { it.fingerprint in adopted } }
                     if (selected.isNotEmpty()) applyPendingGroup(timetableId, selected, adopted)
                 }
-                SourceTimetableStore(database).resolve(updates, handled,
-                    easPreferenceSource.teachingOwner.current)
+                SourceTimetableStore(database).resolve(updates, handled, remember.toSet() - adopted,
+                    easPreferenceSource.teachingOwner.current, changeStore.ignoredFingerprints())
                 changeStore.consumePendingRows(state.pendingRevision, handled)
             }
-            changeStore.rememberIgnored(remember)
+            val occurrences = updates.filter { !it.ownerKey.isNullOrBlank() }.flatMap { it.rows }
+                .filter { it.isOccurrenceChange() }.mapTo(hashSetOf()) { it.fingerprint }
+            changeStore.rememberIgnored(remember.filterNot { it in occurrences })
         }
     }
 

@@ -52,6 +52,97 @@ class SourceTimetableDiffTest {
         assertTrue(evaluate(state, state.observed, 5000).updates.isEmpty())
         assertEquals(listOf(lesson()), original.lessons)
     }
+    private fun checkLocal(
+        state: SourceTimetableState, local: MergeCourse, incoming: MergeCourse, ignored: Set<String> = emptySet(),
+    ) = SourceTimetableDiff.compareForImport(state, listOf(incoming), 3, "owner", "table", "term", listOf(local), ignored)
+
+    private fun SourceTimetableEvaluation.decide(keep: Boolean): SourceTimetableState {
+        val ids = updates.flatMap { it.rows }.map { it.fingerprint }.toSet()
+        assertTrue(ids.isNotEmpty())
+        return SourceTimetableDiff.resolve(state, updates, ids, if (keep) ids else emptySet())
+    }
+
+    @Test fun repeatedKeepsRetainTheActualLessonAcrossSourceAndTimeChanges() {
+        val local = course(lesson())
+        val first = course(lesson(3000))
+        val original = evaluate(null, listOf(local)).state
+        val kept = checkLocal(original, local, first).decide(keep = true)
+        assertEquals(first, kept.accepted.single())
+        assertTrue(checkLocal(kept, local, first).updates.isEmpty())
+        val second = course(lesson(3000).copy(place = "B202"))
+        val next = checkLocal(kept, local, second)
+        val row = next.updates.single().rows.single()
+        assertEquals(PendingChangeKind.LESSON_MOVED, row.kind)
+        assertEquals(lesson(), row.beforeLesson)
+        val again = next.decide(keep = true)
+        assertEquals(second, again.accepted.single())
+        val last = course(lesson().copy(place = "B303"))
+        val offered = checkLocal(again, local, last)
+        val change = offered.updates.single().rows.single()
+        assertEquals(PendingChangeKind.LESSON_DETAILS, change.kind)
+        assertEquals(lesson(), change.beforeLesson)
+        assertEquals(last, CourseChangeConfirm.applyRows(local, last, setOf(change.fingerprint), listOf(change)))
+        val accepted = offered.decide(keep = false)
+        assertTrue(accepted.retained.orEmpty().isEmpty())
+        assertTrue(checkLocal(accepted, last, last).updates.isEmpty())
+    }
+
+    @Test fun oldBaselineRequiresAnExactScopedIgnoreRecordBeforeUsingLocalLesson() {
+        val a = course(lesson())
+        val b = course(lesson(3000))
+        val c = course(lesson(5000))
+        val first = evaluate(evaluate(null, listOf(a)).state, listOf(b))
+        val ignored = first.updates.single().rows.single().fingerprint
+        val old = first.decide(keep = false).copy(retained = null)
+        val recovered = checkLocal(old, a, c, setOf(ignored))
+        assertEquals(lesson(), recovered.updates.single().rows.single().beforeLesson)
+        assertEquals(c, recovered.decide(keep = false).accepted.single())
+        for (missing in listOf(emptySet(), setOf(ignored.replace("owner|", "foreign|")))) {
+            val conflict = checkLocal(old, a, c, missing).updates.single()
+            assertTrue(conflict.localChanged)
+            assertEquals(lesson(3000), conflict.rows.single().beforeLesson)
+        }
+    }
+
+    @Test fun exactReversionNeedsNoActionEvenAfterLegacyIgnoreRecordsWereCleared() {
+        val a = course(lesson(), lesson(3000))
+        val b = course(lesson().copy(place = "B202"), lesson(3000))
+        val old = evaluate(null, listOf(b)).state.copy(retained = null)
+        val aligned = checkLocal(old, a.copy(lessons = a.lessons.reversed()), a)
+        assertTrue(aligned.updates.isEmpty())
+        assertEquals(a, aligned.state.accepted.single())
+        assertEquals(1, checkLocal(aligned.state, a, b).updates.single().rows.size)
+    }
+
+    @Test fun partialReversionDoesNotAcknowledgeAnotherChangeInTheSameCourse() {
+        val a = course(lesson(), lesson(3000))
+        val b = course(lesson().copy(place = "B202"), lesson(3000).copy(place = "B202"))
+        val c = course(lesson(), lesson(3000).copy(place = "B303"))
+        val kept = checkLocal(evaluate(null, listOf(a)).state, a, b).decide(keep = true)
+        val result = checkLocal(kept, a, c)
+        val row = result.updates.single().rows.single()
+        assertEquals(lesson(3000), row.beforeLesson)
+        assertEquals("B303", row.afterLesson?.place)
+        assertEquals(1, result.state.retained.orEmpty().size)
+        assertEquals(c, result.decide(keep = false).accepted.single())
+    }
+
+    @Test fun ambiguousDeletedOrEditedLocalLessonsAreNeverRebound() {
+        val original = course(lesson())
+        val b = course(lesson(3000))
+        val unchanged = evaluate(null, listOf(original)).state
+        val kept = checkLocal(unchanged, original, b).decide(keep = true)
+        for (local in listOf(course(), course(lesson(2500)), course(lesson(), lesson()))) {
+            val next = checkLocal(kept, local, course(lesson(5000))).updates.single()
+            assertTrue(next.localChanged)
+            val row = next.rows.single()
+            assertNull(row.sourceBeforeLesson)
+            assertThrows(IllegalStateException::class.java) {
+                CourseChangeConfirm.applyRows(local, next.incoming, setOf(row.fingerprint), next.rows)
+            }
+        }
+    }
+
     @Test fun changedLocalOccurrenceRejectsStaleMoveRatherThanOverwriting() {
         val old = listOf(course(lesson()))
         val result = evaluate(SourceTimetableState(accepted = old, observed = old), listOf(course(lesson(3000))))

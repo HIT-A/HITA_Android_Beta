@@ -323,6 +323,35 @@ class TimetableImportFlowInstrumentedTest {
             f.labAt("B303")
             f.refreshShenzhen()
             assertEquals(owner, f.changes.currentState().pendingUpdates.single().ownerKey)
+            f.applyRows(PendingChangeKind.LESSON_DETAILS)
+            assertEquals("B303", f.events().single().place)
+            f.refreshShenzhen()
+            assertEquals(0, f.changes.currentState().pendingCount)
+        }
+    }
+
+    @Test fun editingAfterARepeatedOfferProtectsTheCourseAndLeavesTheDecisionPending() = runBlocking {
+        TimetableImportFlowHarness(EASToken.Campus.SHENZHEN).use { f ->
+            val owner = f.importLab()
+            f.labAt("B202")
+            f.refreshShenzhen()
+            f.applyRows()
+            f.labAt("B303")
+            f.refreshShenzhen()
+            val pending = f.changes.currentState().pendingUpdates.single()
+            assertEquals("B101", pending.rows.single().beforeLesson?.place)
+            val source = SourceTimetableStore(f.database)
+            val baseline = source.state(owner, pending.timetableId)
+            f.database.eventItemDao().updateEventSync(f.events().single().apply { place = "我的教室" })
+            assertThrows(IllegalStateException::class.java) { f.applyRows(PendingChangeKind.LESSON_DETAILS) }
+            assertEquals("我的教室", f.events().single().place)
+            assertEquals(pending, f.changes.currentState().pendingUpdates.single())
+            assertEquals(baseline, source.state(owner, pending.timetableId))
+            f.refreshShenzhen()
+            assertTrue(f.changes.currentState().pendingUpdates.single().localChanged)
+            f.applyRows()
+            assertTrue(requireNotNull(source.state(owner, pending.timetableId)).retained.orEmpty().isEmpty())
+            assertEquals("我的教室", f.events().single().place)
         }
     }
 

@@ -27,6 +27,9 @@ data class PendingChangeRow(
     val after: String,
     val beforeLesson: MergeLesson? = null,
     val afterLesson: MergeLesson? = null,
+    // 用户曾保留本地课次时，展示和采纳使用 beforeLesson，推进教务记录使用这个原值。
+    val sourceBeforeLesson: MergeLesson? = null,
+    val sourceFingerprint: String? = null,
 )
 
 data class PendingCourseUpdate(
@@ -166,6 +169,12 @@ object CourseChangeConfirm {
             selected.forEach { row ->
                 val before = row.beforeLesson
                 if (before != null) {
+                    if (row.sourceBeforeLesson != null) {
+                        check(lessons.count { it == before } == 1 && row.sourceBeforeLesson !in lessons &&
+                            (row.afterLesson == null || row.afterLesson !in lessons)) {
+                            "本地课程已修改，请重新比较后决定"
+                        }
+                    }
                     val index = lessons.indexOf(before)
                     check(index >= 0) { "本地课程已修改，请重新比较后决定" }
                     lessons.removeAt(index)

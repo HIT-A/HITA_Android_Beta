@@ -748,18 +748,13 @@ internal class EASTimetableImportRepository(
         if (checkRequest == null) timetableChangeStore.pruneResolvedDecisions(term.id, plan.matchedCourseKeys)
 
         val sourceStore = SourceTimetableStore(database)
-        val sourceEvaluation = SourceTimetableDiff.evaluate(
+        val sourceEvaluation = SourceTimetableDiff.compareForImport(
             existingSourceState, incomingCourses, System.currentTimeMillis(),
-            snapshotOwnerKey, timetable.id, term.id,
+            snapshotOwnerKey, timetable.id, term.id, localCourses, timetableChangeStore.ignoredFingerprints(),
         )
         sourceStore.save(snapshotOwnerKey, timetable.id, sourceEvaluation.state)
-        val ignored = timetableChangeStore.ignoredFingerprints()
-        val pending = sourceEvaluation.updates.mapNotNull { update ->
-            val filtered = update.withTerm(term.id, timetable.id).filterRows(ignored)
-            filtered.takeIf { it.rows.isNotEmpty() }?.copy(localChanged = update.local != null &&
-                localCourses.firstOrNull { it.subjectId == update.subjectId }?.lessons?.sortedBy { it.fromMillis } !=
-                    update.local.lessons.sortedBy { it.fromMillis })
-        }
+        // 课次按已处理的教务记录去重。旧忽略指纹不能永久拦住撤回后再次发生的相同调课。
+        val pending = sourceEvaluation.updates
         timetableChangeStore.recordPendingUpdatesForTable(pending, snapshotOwnerKey, timetable.id)
         if (checkRequest != null) {
             checkRequest.compared(existingSourceState != null, pending.isNotEmpty(), sourceEvaluation.state.missing.isNotEmpty())

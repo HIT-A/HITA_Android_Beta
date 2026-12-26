@@ -4,12 +4,16 @@ import cn.limpu.hita.feature.timetable.version.*
 import com.google.gson.Gson
 
 data class MissingSourceLesson(val fingerprint: String, val firstSeen: Long, val lastSeen: Long, val observations: Int)
+/** 上一次明确保留的课次。每次只存最新教务安排与仍在使用的本地安排。 */
+data class RetainedLesson(val courseKey: String, val source: MergeLesson, val local: MergeLesson)
+
 data class SourceTimetableState(
     val format: Int = 1,
     val accepted: List<MergeCourse>,
     val observed: List<MergeCourse>,
     val missing: List<MissingSourceLesson> = emptyList(),
     val courseKeys: Map<String, String>? = null,
+    val retained: List<RetainedLesson>? = emptyList(), // 旧版 JSON 缺少此字段
 )
 data class SourceTimetableEvaluation(val state: SourceTimetableState, val updates: List<PendingCourseUpdate>)
 
@@ -74,19 +78,116 @@ object SourceTimetableDiff {
         return SourceTimetableEvaluation(state.copy(observed = incoming, missing = missing, courseKeys = keys), updates)
     }
 
+    /** 先比较两次教务记录，再为已明确保留的课次生成本地操作。只读检查不写本地课程。 */
+    internal fun compareForImport(
+        state: SourceTimetableState?, incoming: List<MergeCourse>, now: Long,
+        owner: String, table: String, term: String, local: List<MergeCourse>, ignored: Set<String>,
+    ): SourceTimetableEvaluation {
+        val result = evaluate(state, incoming, now, owner, table, term)
+        if (state == null) return result
+        val bySubject = local.associate { it.subjectId to it.lessons }
+        val retained = restoreRetained(state, owner, table, term, bySubject, ignored)
+        val matches = retained.groupBy { it.courseKey }
+        val aligned = mutableSetOf<String>()
+        val pending = result.updates.mapNotNull { update ->
+            val actual = bySubject[update.subjectId].orEmpty()
+            val previous = update.local?.lessons.orEmpty()
+            val next = update.incoming.lessons
+            // 即使旧版已经清除了忽略记录，整门课的内容和数量都相同就不需要再提醒。
+            // 只处理调课和详情，不跳过缺课的观察期，也不推断增删课次。
+            if (previous.size == next.size && update.rows.all { it.beforeLesson != null && it.afterLesson != null } &&
+                sameLessons(actual, next)) {
+                update.rows.mapTo(aligned) { it.fingerprint }
+                return@mapNotNull null
+            }
+            // 不按相近时间猜测。手动编辑、删除、同课重复课次都不能借用另一次保留。
+            val links = matches[update.courseKey].orEmpty()
+            val verified = links.filter { link ->
+                previous.count { it == link.source } == 1 && link.local !in previous &&
+                    actual.count { it == link.local } == 1 && link.source !in actual &&
+                    links.count { it.local == link.local || it.source == link.source } == 1
+            }.associate { it.source to it.local }
+            var conflict = false
+            val rows = update.rows.mapNotNull row@{ row ->
+                val before = row.beforeLesson
+                val after = row.afterLesson
+                val kept = before?.let(verified::get)
+                if (kept != null && after == kept && next.count { it == kept } == 1) {
+                    aligned += row.fingerprint
+                    return@row null
+                }
+                if (kept == null) return@row row
+                if (kept in next || (after != null && (after in actual || next.count { it == after } != 1))) {
+                    conflict = true
+                    return@row row
+                }
+                val kind = when {
+                    after == null -> PendingChangeKind.LESSON_REMOVED
+                    kept.fromMillis != after.fromMillis || kept.toMillis != after.toMillis -> PendingChangeKind.LESSON_MOVED
+                    else -> PendingChangeKind.LESSON_DETAILS
+                }
+                val localJson = gson.toJson(kept)
+                row.copy(beforeLesson = kept, before = localJson, sourceBeforeLesson = before, kind = kind,
+                    sourceFingerprint = row.fingerprint, fingerprint = row.fingerprint + "\u001f" + localJson)
+            }
+            val expected = previous.map { verified[it] ?: it }
+            update.copy(rows = rows, localChanged = conflict || update.local != null && !sameLessons(actual, expected))
+                .takeIf { rows.isNotEmpty() }
+        }
+        val compared = result.state.copy(retained = retained)
+        val advanced = if (aligned.isEmpty()) compared else resolve(compared, result.updates, aligned)
+        return SourceTimetableEvaluation(advanced, pending)
+    }
+
+    private fun sameLessons(a: List<MergeLesson>, b: List<MergeLesson>) =
+        a.size == b.size && a.groupingBy { it }.eachCount() == b.groupingBy { it }.eachCount()
+
+    // 旧版可能先处理已有提醒，也可能先刷新。两个入口都只接受账号、课表、学期和课次完全匹配的忽略记录。
+    internal fun restoreRetained(
+        state: SourceTimetableState, owner: String, table: String, term: String,
+        local: Map<String, List<MergeLesson>>, ignored: Set<String>,
+    ): List<RetainedLesson> {
+        state.retained?.let { return it }
+        if (ignored.isEmpty()) return emptyList()
+        val courses = state.accepted.map { it.copy(lessons = local[it.subjectId].orEmpty()) }
+        val prior = state.copy(accepted = courses, missing = emptyList())
+        val previous = evaluate(prior, state.accepted, 0L, owner, table, term)
+        return previous.updates.flatMap { update ->
+            update.rows.filter { it.fingerprint in ignored }.mapNotNull { it.retention() }
+        }
+    }
+
+    private fun PendingChangeRow.retention(): RetainedLesson? {
+        val local = beforeLesson ?: return null
+        val source = afterLesson ?: return null
+        return RetainedLesson(courseKey, source, local)
+    }
+
     /** Applying or explicitly ignoring a proposal advances only those source occurrences. */
-    fun resolve(state: SourceTimetableState, updates: List<PendingCourseUpdate>, handled: Set<String>): SourceTimetableState {
+    fun resolve(
+        state: SourceTimetableState, updates: List<PendingCourseUpdate>, handled: Set<String>,
+        kept: Set<String> = emptySet(),
+    ): SourceTimetableState {
         val accepted = state.accepted.toMutableList()
+        val retained = state.retained.orEmpty().toMutableList()
         updates.forEach { update ->
             val rows = update.rows.filter { it.fingerprint in handled && it.isOccurrenceChange() }
             if (rows.isEmpty()) return@forEach
             val index = accepted.indexOfFirst { (state.courseKeys.orEmpty()[it.subjectId] ?: courseKey(it, accepted)) == update.courseKey }
             val current = accepted.getOrNull(index)
-            val patched = CourseChangeConfirm.applyRows(current, update.incoming, handled, rows)
+            val sourceRows = rows.map { row ->
+                val source = row.sourceBeforeLesson ?: row.beforeLesson
+                retained.removeAll { it.courseKey == update.courseKey && it.source == source }
+                if (row.sourceBeforeLesson == null) row else row.copy(beforeLesson = source, sourceBeforeLesson = null)
+            }
+            val patched = CourseChangeConfirm.applyRows(current, update.incoming, handled, sourceRows)
+            rows.filter { it.fingerprint in kept }.mapNotNullTo(retained) { it.retention() }
             if (index >= 0) accepted.removeAt(index)
             if (patched != null && patched.lessons.isNotEmpty()) accepted += patched
         }
-        return state.copy(accepted = accepted, missing = state.missing.filterNot { it.fingerprint in handled })
+        val resolved = updates.flatMap { it.rows }.filter { it.fingerprint in handled }
+            .mapTo(hashSetOf()) { it.sourceFingerprint ?: it.fingerprint }
+        return state.copy(accepted = accepted, retained = retained, missing = state.missing.filterNot { it.fingerprint in resolved })
     }
 
     private fun courseKey(course: MergeCourse, courses: List<MergeCourse>): String {
