@@ -33,16 +33,22 @@ internal class TimetableChangeRecovery(
      * This method must own COMMIT. Ordinary nested DAO transactions inside [block] are supported;
      * calling it from an existing outer transaction would publish files too early and is rejected.
      */
-    fun <T> commit(block: () -> T): T = mutationLock.exclusive {
+    fun <T> commit(block: () -> T): T = commitWithStaging {
+        val versions = TimetableVersionStore.forApplication(application, database)
+        val beforeVersions = versions.allContent()
+        val value = block()
+        versions.recordChanges(beforeVersions, "SOURCE")
+        value
+    }
+
+    // 导入自行处理课表归属和版本。只比对时不能创建版本或迁移个人课。
+    internal fun <T> commitWithStaging(block: () -> T): T = mutationLock.exclusive {
         check(!database.inTransaction()) { "Timetable recovery must own the outer transaction" }
         check(recoverLocked()) { "Previous timetable changes are awaiting file recovery" }
         val result = changeStore.stage {
             snapshotStore.stage {
                 database.runInTransaction(Callable {
-                    val versions = TimetableVersionStore.forApplication(application, database)
-                    val beforeVersions = versions.allContent()
                     val value = block()
-                    versions.recordChanges(beforeVersions, "SOURCE")
                     val delta = changeStore.stagedDelta()
                     val snapshots = snapshotStore.stagedSnapshots()
                     if (delta.before != delta.after || snapshots.isNotEmpty()) {

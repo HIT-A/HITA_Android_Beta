@@ -84,6 +84,7 @@ class TimetableSourceApplier internal constructor(
     /** 持锁后重新核对，旧弹窗不能采纳或丢弃其他课表、新批次或新账号的数据。 */
     private fun checkedBatch(expected: TimetableHeldBatch?): TimetableHeldBatch {
         val batch = changeStore.currentState().heldBatch ?: error("没有待处理的课表源数据")
+        verifySelectedSource(batch.timetableId, batch.ownerKey)
         if (!batch.ownerKey.isNullOrBlank()) {
             check(batch.ownerKey == easPreferenceSource.teachingOwner.current)
         }
@@ -92,6 +93,15 @@ class TimetableSourceApplier internal constructor(
                 batch.termId == expected.termId && batch.promptKey() == expected.promptKey())
         }
         return batch
+    }
+
+    // 已打开的旧弹窗也必须服从后续手动导入所确认的来源。
+    private fun verifySelectedSource(table: String, owner: String?) {
+        val selected = changeStore.currentState().syncOwners[table] ?: return
+        val dao = database.timetableVersionDao()
+        check(selected == owner && selected == easPreferenceSource.teachingOwner.current &&
+            changeStore.confirmedSource(table, dao.removalOwners(table)) == selected &&
+            selected in dao.sourceOwners(table)) { "课表来源已变化，请重新检查" }
     }
 
     /** 保留当前课表：丢弃整批挂起的源端数据，并为缺失课建立 veto 追踪避免反复询问。 */
@@ -117,15 +127,29 @@ class TimetableSourceApplier internal constructor(
     fun applyPendingConfirmations(adopted: Set<String>, remember: Collection<String>) {
         recovery.commit {
             val state = changeStore.currentState()
-            if (state.pendingUpdates.isNotEmpty()) {
-                for ((timetableId, group) in state.pendingUpdates.groupBy { it.timetableId }) {
-                    applyPendingGroup(timetableId, group, adopted)
+            val handled = adopted + remember
+            val updates = state.pendingUpdates.filter { update -> update.rows.any { it.fingerprint in handled } }
+            if (updates.isNotEmpty()) {
+                updates.forEach { verifySelectedSource(it.timetableId, it.ownerKey) }
+                val sources = SourceTimetableStore(database)
+                val owner = easPreferenceSource.teachingOwner.current
+                val ignored = changeStore.ignoredFingerprints()
+                val revised = sources.recheckPending(updates, owner, ignored)
+                if (revised.isNotEmpty()) {
+                    // 旧弹窗的选择不能授权另一组调整。整批留待用户核对，已撤回的变更直接消除。
+                    changeStore.recordPendingUpdates(state.pendingUpdates.mapNotNull { revised.getOrDefault(it, it) })
+                    return@commit
                 }
-                SourceTimetableStore(database).resolve(state.pendingUpdates, adopted + remember,
-                    easPreferenceSource.teachingOwner.current)
-                changeStore.consumePendingRows(state.pendingRevision, adopted + remember)
+                for ((timetableId, group) in updates.groupBy { it.timetableId }) {
+                    val selected = group.filter { update -> update.rows.any { it.fingerprint in adopted } }
+                    if (selected.isNotEmpty()) applyPendingGroup(timetableId, selected, adopted)
+                }
+                sources.resolve(updates, handled, remember.toSet() - adopted, owner, ignored)
+                changeStore.consumePendingRows(state.pendingRevision, handled)
             }
-            changeStore.rememberIgnored(remember)
+            val occurrences = updates.filter { !it.ownerKey.isNullOrBlank() }.flatMap { it.rows }
+                .filter { it.isOccurrenceChange() }.mapTo(hashSetOf()) { it.fingerprint }
+            changeStore.rememberIgnored(remember.filterNot { it in occurrences })
         }
     }
 
@@ -145,7 +169,8 @@ class TimetableSourceApplier internal constructor(
             if (!update.ownerKey.isNullOrBlank()) check(update.ownerKey == easPreferenceSource.teachingOwner.current)
             val currentLessons = eventItemDao.versionClasses(timetable.id).filter { it.isTeachingCourse() }
                 .filter { it.subjectId == update.subjectId }.map { it.toMergeLesson(timetable.startTime.time) }
-            val actual = update.local?.copy(lessons = currentLessons)
+            // 新课分次确认时，提醒里的 local 仍为空，前一次已采纳的课次却已经落库。
+            val actual = (update.local ?: update.incoming).copy(subjectId = update.subjectId, lessons = currentLessons)
             val patched = CourseChangeConfirm.applyRows(
                 local = if (update.rows.any { it.isOccurrenceChange() }) actual else update.local,
                 incoming = update.incoming,

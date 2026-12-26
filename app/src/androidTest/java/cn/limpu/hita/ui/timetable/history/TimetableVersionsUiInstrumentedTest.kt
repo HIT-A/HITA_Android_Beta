@@ -97,8 +97,8 @@ class TimetableVersionsUiInstrumentedTest {
                     })
                 } } })
             }
-            assertNotNull(device.wait(Until.findObject(By.text("调课 1 节")), 5000))
-            device.findObject(By.text("采纳勾选的改动")).click()
+            assertNotNull(device.wait(Until.findObject(By.text("原安排")), 5000))
+            device.findObject(By.text("保留原安排")).click()
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             assertEquals(1, kept.get())
         }
