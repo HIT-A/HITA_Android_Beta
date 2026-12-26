@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import cn.limpu.hita.data.model.eas.CourseItem
 import cn.limpu.hita.data.model.eas.EASToken
 import cn.limpu.hita.data.source.web.eas.EASWebSource
+import cn.limpu.hita.ui.main.timetable.TimetableChangeReview
 import com.limpu.component.data.DataState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
@@ -103,6 +104,65 @@ class MockJwLoopbackTest {
         assertEquals(2, events.count { it.place == "T2102" })
         assertEquals(2, events.count { it.place == "T2815" })
         assertEquals(1, events.count { it.teacher == "示例教师丁" })
+    }
+
+    @Test fun mixedCourseChoicesLeaveOnlyTheDeferredOccurrencePending() = replay { f, refresh, _ ->
+        assertEquals(TimetableCheckResult.PENDING, refresh("changed"))
+        val updates = f.changes.currentState().pendingUpdates
+        val review = TimetableChangeReview(updates, mutableMapOf())
+        assertEquals(3, review.courses.size)
+        assertEquals(6, review.rows.size)
+        val rooms = review.courses.single { it.rows.size == 4 }
+        assertEquals(listOf(2, 2), rooms.groups.map { it.size })
+        val first = rooms.groups.single { it.first().afterLesson?.place == "T2815" }
+        val second = rooms.groups.single { it.first().afterLesson?.place == "T2102" }
+        review.choose(first, true)
+        review.choose(listOf(second.first()), false)
+        val move = review.rows.single { it.kind == PendingChangeKind.LESSON_MOVED }
+        review.choose(listOf(move), true)
+        review.choose(listOf(review.rows.single { it.afterLesson?.teacher == "示例教师丁" }), false)
+        val applier = TimetableSourceApplier(f.application, f.preferences, f.changes, TimetableMutationLock(), f.database)
+        applier.applyPendingConfirmations(review.selected(true), review.selected(false))
+        assertEquals(1, f.changes.currentState().pendingCount)
+        assertEquals(2, f.events().count { it.place == "T2815" })
+        assertEquals(2, f.events().count { it.place == "T5605" })
+        assertEquals(0, f.events().count { it.teacher == "示例教师丁" })
+        assertEquals(listOf(7, 9), f.events().filter { it.place == "A212" }.map { it.fromNumber }.sorted())
+        assertEquals(TimetableCheckResult.PENDING, refresh("changed"))
+        assertEquals(second.last().fingerprint, f.changes.currentState().pendingUpdates.single().rows.single().fingerprint)
+        f.decide(adopt = true)
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("changed"))
+        assertEquals(1, f.events().count { it.place == "T5605" })
+        assertEquals(1, f.events().count { it.place == "T2102" })
+        assertEquals(7, f.events().size)
+    }
+
+    @Test fun newCourseCanBeAcceptedInTwoPassesWithoutRefreshing() = replay { f, refresh, replace ->
+        fun math() = f.events().filter { it.place == "A212" }.map { it.from.time }.sorted()
+        val expected = math()
+        assertEquals(2, expected.size)
+        val load = f.fetchCourses
+        // 首次导入时暂不提供离散数学，再恢复两节课，模拟整门新课。
+        f.fetchCourses = { term ->
+            load(term).also { data ->
+                data.data = requireNotNull(data.data).filterNot { it.classroom == "A212" }
+            }
+        }
+        replace()
+        assertTrue(math().isEmpty())
+        f.fetchCourses = load
+        assertEquals(TimetableCheckResult.PENDING, refresh("before"))
+        val update = f.changes.currentState().pendingUpdates.single()
+        assertNull(update.local)
+        assertEquals(2, update.rows.size)
+        val applier = TimetableSourceApplier(f.application, f.preferences, f.changes, TimetableMutationLock(), f.database)
+        update.rows.sortedBy { it.afterLesson!!.fromMillis }.forEachIndexed { index, row ->
+            applier.applyPendingConfirmations(setOf(row.fingerprint), emptySet())
+            assertEquals(expected.take(index + 1), math())
+            assertEquals(1 - index, f.changes.currentState().pendingCount)
+        }
+        assertEquals(TimetableCheckResult.NO_PENDING, refresh("before"))
+        assertEquals(expected, math())
     }
 
     private fun TimetableImportFlowHarness.decide(adopt: Boolean) {

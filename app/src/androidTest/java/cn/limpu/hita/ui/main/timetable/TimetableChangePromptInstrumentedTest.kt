@@ -100,9 +100,91 @@ class TimetableChangePromptInstrumentedTest {
         val repeated = repeatedMove()
         val clash = change("D404").copy(localChanged = true)
         val result = withDialog(listOf(repeated, clash, change("B202"))) {
-            find("应用所选").click()
+            find("请选择要处理的课次")
+            find("接受 1 项").click()
+            find("确认应用 1 项变更").click()
         }
         assertEquals(setOf("place-B202") to emptySet<String>(), result)
+    }
+
+    private fun weeklyRooms(count: Int = 8): PendingCourseUpdate {
+        val update = change("B202")
+        val original = update.rows.single()
+        fun MergeLesson.atWeek(index: Int): MergeLesson {
+            val start = LocalDateTime.of(2026, 10, 26, 16, 0).plusWeeks(index.toLong())
+            val zone = ZoneId.systemDefault()
+            return copy(teacher = "陈老师", fromMillis = start.atZone(zone).toInstant().toEpochMilli(),
+                toMillis = start.plusMinutes(105).atZone(zone).toInstant().toEpochMilli(), weekOfTerm = index + 9)
+        }
+        return update.copy(rows = List(count) { index ->
+            original.copy(fingerprint = "room-$index", beforeLesson = original.beforeLesson!!.atWeek(index),
+                afterLesson = original.afterLesson!!.atWeek(index))
+        })
+    }
+
+    private fun capture(name: String) {
+        if (InstrumentationRegistry.getArguments().getString("timetableScreenshot") == "true") {
+            device.waitForIdle()
+            assertTrue(device.takeScreenshot(File(context.cacheDir, "occurrence-$name.png")))
+        }
+    }
+
+    @Test fun multiCourseReviewIsExplicitAndKeepsIndividualDecisions() {
+        val lab = change("C405").let { update ->
+            update.copy(name = "计算机组成原理", courseKey = "LAB", subjectId = "lab",
+                rows = update.rows.map { it.copy(name = "计算机组成原理", courseKey = "LAB") })
+        }
+        for (dark in listOf(false, true)) {
+            val result = withDialog(listOf(repeatedMove(), weeklyRooms(), lab), dark) {
+                find("3 门课程 · 10 个课次")
+                find("请选择要处理的课次")
+                find("保留 9 项").click()
+                find("确认应用 9 项变更")
+                find("清空选择").click()
+                find("请选择要处理的课次")
+                find("接受 9 项").click()
+                find("确认应用 9 项变更")
+                if (!dark) capture("group-overview")
+                find("操作系统").click()
+                find("第 9–16 周")
+                capture(if (dark) "group-dark" else "group-light")
+                find("操作系统").click()
+                find("离散数学").click()
+                find("保留原安排").click()
+                find("确认应用 10 项变更")
+                find("接受 9 项").click()
+                find("确认应用 10 项变更").click()
+            }
+            assertEquals((0..7).map { "room-$it" }.toSet() + "place-C405" to setOf("again"), result)
+        }
+    }
+
+    @Test fun groupSelectionCanBeOverriddenOneLessonAtATime() {
+        val result = withDialog(listOf(weeklyRooms())) {
+            find("第 9–16 周")
+            find("接受调课").click()
+            find("确认应用 8 项变更")
+            find("逐次选择").click()
+            find("收起明细")
+            // 底部确认键始终固定。先定位该按钮，再滚动列表，不依赖滚动期间缓存的按钮文字。
+            val submit = find("确认应用 8 项变更").visibleCenter
+            val last = By.desc("操作系统，第 16 周，稍后")
+            val height = device.displayHeight
+            for (attempt in 1..5) {
+                device.waitForIdle()
+                if ((device.findObject(last)?.visibleBounds?.height() ?: 0) >= 40) break
+                val x = device.displayWidth / 2
+                device.swipe(x, height * 7 / 10, x, height / 4, 32)
+            }
+            val later = requireNotNull(device.wait(Until.findObject(last), 5_000))
+            device.waitForIdle()
+            later.click()
+            instrumentation.waitForIdleSync()
+            device.waitForIdle()
+            capture("group-details")
+            assertTrue(device.click(submit.x, submit.y))
+        }
+        assertEquals((0..6).map { "room-$it" }.toSet() to emptySet<String>(), result)
     }
 
     @Test fun closeLeavesRepeatedOfferUndecided() {
@@ -142,7 +224,7 @@ class TimetableChangePromptInstrumentedTest {
                     incoming = original.incoming.copy(subjectId = "refetched")), other))
                 active = true
             }
-            find("应用所选").click()
+            find("确认应用 1 项变更").click()
             assertTrue(device.wait(Until.gone(title), 5_000))
             assertEquals(1, shown.get())
             assertEquals(1, ignoredRows.get())

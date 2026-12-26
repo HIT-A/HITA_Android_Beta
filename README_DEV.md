@@ -77,10 +77,12 @@ try {
 }
 ```
 
-3. 在 `app/build/reports/androidTests/connected/` 核对 `MockJwLoopbackTest` 实际执行 12 项、跳过 0 项、失败 0 项。普通 CI 默认跳过这组联调。下表的同周碰撞用例组合了两份 MockJW 解析结果。旧提醒用例在解析后修改教室，模拟新教室尚未同步的情况。
+3. 在 `app/build/reports/androidTests/connected/` 核对 `MockJwLoopbackTest` 实际执行 14 项、跳过 0 项、失败 0 项。普通 CI 默认跳过这组联调。下表的同周碰撞用例组合了两份 MockJW 解析结果。旧提醒用例在解析后修改教室，模拟新教室尚未同步的情况。
 
 | 用例 | 操作与预期 |
 | --- | --- |
+| `mixedCourseChoicesLeaveOnlyTheDeferredOccurrencePending` | 从 `before` 切换到 `changed`，3 门课 6 个课次。两组不同日期的换教室分别处理，连同调课与换教师共接受 3 项、保留 2 项、稍后 1 项。刷新后只留下暂缓的课次。 |
+| `newCourseCanBeAcceptedInTwoPassesWithoutRefreshing` | 首次导入过滤离散数学，再恢复两节课。中途不刷新，分两次接受，已添加的第一节课必须保留。 |
 | `replayWithRealParserAndIsolatedDatabase` | 从 `before` 导入 7 个课次。接口拒绝或数据残缺时保留原表。切到 `changed` 后有 6 条变更，重复检查不增加，采纳后清零。 |
 | `revertedRoomsDoNotBlockAnUnrelatedMove` | 保留 `rooms` 的 4 次原安排，切到 `moved` 后只需采纳 1 次调课。 |
 | `aKeptMoveCanRevertAndBeProposedAgain` | 保留 `moved`，教务恢复 `before` 时不提示、不重写本地课。再次切到 `moved` 可正常采纳。 |

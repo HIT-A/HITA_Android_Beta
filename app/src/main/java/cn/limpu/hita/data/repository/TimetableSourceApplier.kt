@@ -169,7 +169,8 @@ class TimetableSourceApplier internal constructor(
             if (!update.ownerKey.isNullOrBlank()) check(update.ownerKey == easPreferenceSource.teachingOwner.current)
             val currentLessons = eventItemDao.versionClasses(timetable.id).filter { it.isTeachingCourse() }
                 .filter { it.subjectId == update.subjectId }.map { it.toMergeLesson(timetable.startTime.time) }
-            val actual = update.local?.copy(lessons = currentLessons)
+            // 新课分次确认时，提醒里的 local 仍为空，前一次已采纳的课次却已经落库。
+            val actual = (update.local ?: update.incoming).copy(subjectId = update.subjectId, lessons = currentLessons)
             val patched = CourseChangeConfirm.applyRows(
                 local = if (update.rows.any { it.isOccurrenceChange() }) actual else update.local,
                 incoming = update.incoming,
