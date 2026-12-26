@@ -50,7 +50,7 @@ JSON Schema 可供编辑器检查结构。脚本另外核对重复键、真实�
 | `downloadUrl` | 本仓库对应预发布下该 APK 的 HTTPS 下载地址。用下方固定模板逐字比对。 |
 | `sizeBytes` | APK 的实际字节数，取 1 至 2147483647 的整数。 |
 | `sha256` | 最终签名 APK 的 SHA-256，64 位小写十六进制，必须与 `SHA256SUMS.txt` 中这个文件的摘要一致。 |
-| `sourceCommit` | 构建 APK 时使用的 **Android 源码**完整 Git 提交 ID，40 位小写十六进制。公测仓库的文档提交不能代替它。 |
+| `sourceCommit` | 构建 APK 时使用的 **Android 源码**完整 Git 提交 ID，40 位小写十六进制。构建提交须在本仓库的 Git 历史中可达，填写打包时的提交号，单独发布清单后仍沿用该值。 |
 | `publishedAt` | GitHub Release 的 `published_at`，精确到秒的 UTC 时间，格式为 `YYYY-MM-DDTHH:mm:ssZ`。 |
 
 `{versionName}` 取同一条记录中的版本名，不含前缀 `v`。标签、文件名和下载地址必须完全对应。
@@ -71,4 +71,4 @@ https://github.com/HIT-A/HITA_Android_Beta/releases/download/v{versionName}/HITA
 4. 包名、版本名、构建号、字节数和 SHA-256 均须与文件一致。还要核对 Android 签名与当前安装包兼容。摘要只能校验文件一致性，不能替代签名检查。
 5. 退出公测后保留现有安装和数据，等待构建号更高、支持现有数据库的正式版。停发不能卸载用户已安装的包，也无法撤销已分享的下载地址。
 
-以上为客户端接入约定。当前仓库只存放分发资料，不能单独改变已安装客户端的行为。
+客户端按 `main` 根目录的 `update.json` 读取推荐。仅合入 Android 源码不会更新推荐。提交前运行 `python -B -m tools.check_source --revision HEAD` 核对构建源码。

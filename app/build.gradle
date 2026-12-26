@@ -1,0 +1,261 @@
+plugins {
+    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.kotlinAndroid)
+    alias(libs.plugins.kotlinKapt)
+    alias(libs.plugins.kotlinCompose)
+    alias(libs.plugins.hiltAndroid)
+}
+
+// versionCode：优先使用 CI/发布脚本注入的 VERSION_CODE 环境变量（单调递增由发布方保证），
+// 否则回退到显式基线值，避免误用 git 提交数导致版本回退。
+def envVersionCode = System.getenv("VERSION_CODE")
+def appVersionCodeValue = (envVersionCode != null && envVersionCode.matches("\\d+"))
+    ? Integer.parseInt(envVersionCode)
+    : 2026122601
+def appVersionNameValue = "3.3.6-beta.6"
+if (appVersionCodeValue <= 2026122502) {
+    throw new GradleException("3.3.6-beta.6 的 VERSION_CODE 必须高于 3.3.6-beta.5 的 2026122502")
+}
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+def localPropertiesFile = rootProject.file("local.properties")
+def localProperties = new Properties()
+if (localPropertiesFile.exists()) {
+    localProperties.load(new FileInputStream(localPropertiesFile))
+}
+
+// aTrust Android SDK（深圳校区）使用本地私有 AAR，不入库：只有 app/libs/SangforSDK.aar 存在时
+// 才接入真实 SDK 源码目录与依赖；缺失时 BuildConfig.ATRUST_SDK_ENABLED 为 false，公开 CI 仍可编译。
+// 存在性在配置阶段求值，增删 AAR 后需要重新 sync/编译。
+def atrustAarFile = file('libs/SangforSDK.aar')
+def atrustEnabled = atrustAarFile.exists()
+
+def resolveSecret = { String propertyName, String environmentName ->
+    def candidates = [
+        keystoreProperties.getProperty(propertyName),
+        keystoreProperties.getProperty(environmentName),
+        localProperties.getProperty(propertyName),
+        localProperties.getProperty(environmentName),
+        project.findProperty(propertyName)?.toString(),
+        project.findProperty(environmentName)?.toString(),
+        System.getenv(environmentName),
+    ]
+    candidates.find { it != null && !it.trim().isEmpty() }?.trim() ?: ""
+}
+
+def buildConfigString = { String value ->
+    "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+}
+
+def deepSeekApiKey = resolveSecret("deepseekApiKey", "DEEPSEEK_API_KEY")
+def zhipuApiKey = resolveSecret("zhipuApiKey", "ZHIPU_API_KEY")
+
+android {
+    sourceSets {
+        androidTest.assets.srcDirs += files("$projectDir/schemas")
+        // 基准种子入口只进 benchmark 变体，不污染 debug/release。
+        benchmark.java.srcDirs += 'src/benchmark/java'
+        benchmark.manifest.srcFile 'src/benchmark/AndroidManifest.xml'
+        if (atrustEnabled) {
+            // 真实 SDK 封装只放在 src/atrust；AAR 缺失时该目录不参与编译。
+            main.java.srcDirs += 'src/atrust/java'
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists() && keystoreProperties['storeFile']) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId "cn.limpu.hita"
+        minSdkVersion 26
+        targetSdk 35
+        // 应用类数已超过单 dex 上限；不开 multidex 时 D8 会把 .HApplication 分到非主 dex，
+        // 导致启动即 ClassNotFoundException。minSdk 26 下原生支持，无需 MultiDexApplication。
+        multiDexEnabled true
+        compileSdk 36
+        versionCode appVersionCodeValue
+        versionName appVersionNameValue
+        resConfigs "zh", "en"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = ["room.schemaLocation":
+                                     "$projectDir/schemas".toString()]
+            }
+        }
+
+        buildConfigField "String", "HOA_BASE_URL", '"https://api.hita.limpu.cn"'
+        // 统一入口：nginx 按路径分发（/api/usage|notices|visit|stats → hita-api；/api/courses|rag|... → agent-backend；/v1/* → course-server）
+        buildConfigField "String", "AGENT_BACKEND_BASE_URL", '"https://api.hita.limpu.cn"'
+        buildConfigField "String", "HOA_API_KEY", '""'
+        buildConfigField "String", "UPDATE_URL", '"https://github.com/HIT-A/HITA_Android/releases/latest"'
+        buildConfigField "String", "UPDATE_VERSION_NAME", "\"${appVersionNameValue}\""
+        buildConfigField "long", "UPDATE_VERSION_CODE", "${appVersionCodeValue}L"
+        buildConfigField "String", "UPDATE_LOG", '""'
+        buildConfigField "String", "DEEPSEEK_API_KEY", buildConfigString(deepSeekApiKey)
+        buildConfigField "String", "ZHIPU_API_KEY", buildConfigString(zhipuApiKey)
+        // 本地/CI 注入 aTrust AAR 时才为 true；源码据此决定是否初始化 SDK。
+        buildConfigField "boolean", "ATRUST_SDK_ENABLED", "${atrustEnabled}"
+        // 无 AAR 时 HSProvider 类不存在，禁用该 provider 以免启动时实例化崩溃。
+        addManifestPlaceholders([atrustHspProviderEnabled: atrustEnabled])
+    }
+
+    buildFeatures {
+        buildConfig = true
+        viewBinding = true
+        compose = true
+    }
+    testOptions {
+        // aTrust 状态机单测只覆盖纯 JVM 逻辑；LogUtils 会碰到 android.util.Log。
+        unitTests.returnDefaultValues = true
+    }
+    buildTypes {
+        debug {
+            // 诊断版使用独立 applicationId，与正式版共存不冲突
+            applicationIdSuffix ".diag"
+            // 固定 debug 签名：诊断版长期用本机 debug 密钥，混用 release 签名会导致覆盖安装冲突
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        benchmark {
+            initWith release
+            applicationIdSuffix ".benchmark"
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+            debuggable false
+        }
+    }
+
+    packagingOptions {
+        exclude '**/*-sources.jar'
+        exclude 'org/bouncycastle/pqc/**/*.properties'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+    namespace 'cn.limpu.hita'
+}
+
+dependencies {
+
+    implementation(libs.kotlinStdlib)
+    // 1.17 adds the promoted-ongoing notification compatibility API used by Live Course.
+    implementation(libs.coreKtxApp)
+    implementation(libs.coreSplashscreen)
+    // Baseline Profile：release 构建自动应用启动路径 AOT 编译（规则见 src/main/baseline-prof.txt）
+    implementation(libs.profileInstaller)
+    implementation(libs.appcompat)
+    implementation(libs.material)
+    implementation(platform(libs.composeBom))
+    implementation(libs.activityCompose)
+    implementation(libs.composeFoundation)
+    implementation(libs.composeMaterial3)
+    implementation(libs.composeRuntime)
+    implementation(libs.composeRuntimeLivedata)
+    implementation(libs.composeUi)
+    implementation(libs.composeUiToolingPreview)
+    implementation(libs.haze)
+    implementation(libs.backdrop)
+    // 不在 Compose BOM 管理范围内，版本号须显式写；阿里云 google 镜像可解析。issue #19
+    implementation(libs.graphicsShapes)
+    debugImplementation(libs.composeUiTooling)
+    implementation(libs.constraintLayout)
+    implementation(libs.viewPager)
+    implementation(libs.swipeRefresh)
+    implementation(libs.recyclerView)
+    implementation(libs.legacySupport)
+    implementation(libs.lifecycleRuntimeKtx)
+    implementation(libs.lifecycleProcess)
+    implementation(libs.securityCrypto)
+    implementation(libs.webkit)
+    implementation project(path: ':component')
+    implementation project(path: ':hitauser')
+    implementation project(path: ':style')
+    implementation project(path: ':timetable-core')
+
+    testImplementation(libs.junit)
+    // Android 的 org.json 在 JVM 单测里是桩实现；用真实实现替换，
+    // 让依赖 JSONObject/JSONArray 的纯函数可以在 JVM 上被验证。
+    testImplementation(libs.orgJson)
+    testImplementation(testFixtures(project(':timetable-core')))
+    androidTestImplementation(libs.androidTestJunit)
+    androidTestImplementation(libs.espressoCore)
+    androidTestImplementation(libs.mockWebServer)
+    androidTestImplementation(libs.uiautomator)
+    androidTestImplementation(libs.workTesting)
+
+    implementation(libs.roomRuntime)
+    kapt(libs.roomCompiler)
+
+    //kotlin的viewModel
+    implementation(libs.lifecycleViewmodelKtx)
+    //Glide图片加载
+    implementation(libs.glide)
+    // Retrofit2 + OkHttp
+    implementation(libs.retrofitApp)
+    implementation(libs.converterGsonApp)
+    implementation(libs.okhttp)
+    //jsoup爬虫
+    implementation(libs.jsoup)
+
+    implementation(libs.wheelView)//滚轮选择器
+
+    implementation(libs.ical4j)
+
+    //文档解析库 - PDF本地解析
+    implementation(libs.pdfboxAndroid) //PDF解析（已添加资源文件）
+
+    // WorkManager for periodic course-snatching
+    implementation(libs.workRuntimeKtx)
+    implementation(libs.markwonCore)
+    implementation(libs.markwonLinkify)
+    implementation(libs.markwonTables)
+    implementation(libs.markwonTasklist)
+    implementation(libs.markwonStrikethrough)
+    implementation(libs.markwonLatex)
+    implementation(libs.markwonImageGlide)
+    implementation(libs.markwonHtml)
+    // syntax highlight removed (prism4j artifacts not available in current mirrors)
+    implementation(libs.jlatexmathAndroid)
+
+    // Hilt DI
+    implementation(libs.hiltAndroid)
+    kapt(libs.hiltCompiler)
+
+    // Fragment KTX for by viewModels()
+    implementation(libs.fragmentKtx)
+
+    // 私有 aTrust SDK 只在本地/CI 注入 AAR 时参与构建（AAR 本身不入库）。
+    if (atrustEnabled) {
+        implementation files(atrustAarFile)
+    }
+}
+
+// Compatibility alias for tooling/scripts that still invoke :app:testClasses (Java plugin task).
+tasks.register('testClasses') {
+    group = 'verification'
+    description = 'Compatibility task alias for legacy invocations; runs debug unit tests.'
+    dependsOn 'testDebugUnitTest'
+}

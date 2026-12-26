@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  最小授权：style 模块的 FileProvider 当前在仓库内没有调用点，只保留图片/文件选择器需要的
+  app 私有目录，删除 root-path 与全量 external-path / external-cache-path。
+-->
+<paths>
+    <cache-path
+        name="picker_cache"
+        path="." />
+
+    <files-path
+        name="picker_files"
+        path="." />
+
+    <external-files-path
+        name="picker_external_files"
+        path="." />
+</paths>

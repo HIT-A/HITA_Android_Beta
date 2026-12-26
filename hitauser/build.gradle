@@ -1,0 +1,78 @@
+plugins {
+    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.kotlinAndroid)
+    alias(libs.plugins.kotlinKapt)
+    alias(libs.plugins.hiltAndroid)
+}
+
+android {
+//    buildToolsVersion "31.0.0-rc5"
+
+    defaultConfig {
+        minSdk 23
+        compileSdk 35
+        targetSdk 33
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles "consumer-rules.pro"
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = ["room.schemaLocation":
+                                     "$projectDir/schemas".toString()]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        // :macrobenchmark 以 benchmark 变体解析依赖；库模块需要同名的匹配变体。
+        benchmark {
+            initWith release
+            matchingFallbacks = ['release']
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    namespace 'com.limpu.hitauser'
+}
+
+dependencies {
+
+    implementation(libs.coreKtxLibrary)
+    implementation(libs.appcompat)
+    implementation(libs.material)
+    implementation(libs.coreAnimation)
+    implementation project(path: ':component')
+    androidTestImplementation(libs.androidTestJunit)
+    androidTestImplementation(libs.espressoCore)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidTestCore)
+    androidTestImplementation(libs.androidTestRunner)
+    androidTestImplementation(libs.mockWebServerLegacy)
+
+    //Glide图片加载
+    implementation(libs.glide)
+    //room
+    implementation(libs.roomRuntime)
+    kapt(libs.roomCompiler)
+    annotationProcessor(libs.roomCompiler)
+
+    implementation(libs.retrofitLegacy)
+    //retrofit2的gson转换器
+    implementation(libs.converterGsonLegacy)
+
+    // Hilt
+    implementation(libs.hiltAndroid)
+    kapt(libs.hiltCompiler)
+}

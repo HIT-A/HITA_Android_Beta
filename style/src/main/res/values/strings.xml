@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="select">选择</string>
+    <string name="skip_this_version">不再提示此版本更新</string>
+    <string name="skip">不再提示</string>
+    <string name="update_cancel">过会儿</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">确认</string>
+    <string name="input_hint">请输入</string>
+</resources>

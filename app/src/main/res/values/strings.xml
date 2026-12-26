@@ -1,0 +1,2386 @@
+<resources>
+    <string name="app_name">HITA</string>
+    <string name="timetable_wallpaper">课表壁纸</string>
+    <string name="wallpaper_remove">移除壁纸</string>
+    <string name="wallpaper_change">更换壁纸</string>
+    <string name="wallpaper_crop">调整壁纸</string>
+    <string name="wallpaper_crop_hint">拖动调整位置，双指缩放</string>
+    <string name="wallpaper_crop_failed">无法读取这张图片，请重新选择</string>
+    <string name="wallpaper_crop_reset">重置</string>
+    <string name="wallpaper_crop_apply">应用</string>
+    <string name="wallpaper_crop_zoom">壁纸缩放</string>
+    <string name="wallpaper_save_failed">壁纸保存失败</string>
+    <string name="wallpaper_pick_title">设置课表壁纸</string>
+    <string name="timetable_wallpaper_description">课表背景壁纸</string>
+    <string name="wallpaper_scrim_opacity">背景蒙版深度</string>
+    <string name="card_opacity">卡片透明度</string>
+
+    <string name="confirm">确定</string>
+    <string name="cancel">取消</string>
+    <string name="input_hint">输入内容…</string>
+    <string name="date_format_1">yyyy年M月d日</string>
+    <string name="date_format_3">yyyy年M月d日 HH时mm分</string>
+    <string name="date_format_2">M月d日</string>
+    <string name="date_format_am">上午hh:mm</string>
+    <string name="date_format_pm">下午hh:mm</string>
+    <string name="yesterday">昨天</string>
+    <string name="the_day_before_yesterday">前天</string>
+    <string name="date_format_with_prefix">"%1$s %2$s"</string>
+    <string name="hint_eas_username">统一身份认证账号</string>
+    <string name="hint_eas_password">密码</string>
+    <string name="hint_eas_login">请登录教务账号以继续</string>
+    <string name="eas_verify_title">教务认证</string>
+    <string name="eas_campus_shenzhen">深圳</string>
+    <string name="eas_login_app_api">API 登录</string>
+    <string name="eas_login_web">网页登录</string>
+    <string name="eas_login_shenzhen_web">使用统一身份认证网页登录</string>
+    <string name="eas_login_shenzhen_web_hint">补充深圳 Web 会话后可浏览可选课程、全校课表等只读信息；已有 API 会话会继续保留。</string>
+    <string name="eas_campus_benbu">本部</string>
+    <string name="eas_campus_weihai">威海</string>
+    <string name="webview_login">浏览器登录</string>
+    <string name="webview_login_title">教务网页登录</string>
+    <!-- 教务服务端「浏览器已过时」拦截页的特征文案，用于 WebView 内探测该页，非界面文案 -->
+    <string name="eas_outdated_browser_marker">你使用的浏览器已经过时</string>
+    <string name="eas_outdated_browser_marker_en">outdated browser</string>
+    <string name="eas_outdated_browser_marker_upgrade">upgrade your browser</string>
+    <string name="eas_outdated_browser_retry_hint">教务页面提示浏览器内核过旧，已返回登录入口，请重试</string>
+    <string name="eas_outdated_browser_persistent">教务页面持续提示浏览器内核过旧，本次登录失败</string>
+    <string name="login">登录</string>
+    <string name="import_timetable">导入课表</string>
+    <string name="pick_import_term">选择导入学期</string>
+    <string name="timetable_tab_title">第%d周</string>
+    <string name="import_success">导入成功</string>
+    <string name="import_with_notice">导入成功，%1$s</string>
+    <string name="import_incomplete">未能取得完整课表，原课表已保留。</string>
+    <string name="import_shenzhen_missing_role">%1$s\n当前本研会话缺少学生角色，可重新选择 API 登录更新。</string>
+    <string name="import_shenzhen_api_unavailable">深圳本研接口暂不可用，请尝试网页登录</string>
+    <string name="import_shenzhen_login_required">深圳教务登录已失效，请重新登录后确认导入</string>
+    <string name="import_shenzhen_web">深圳网页登录</string>
+    <string name="import_retry_terms">重试学期查询</string>
+    <string name="import_shenzhen_web_failed">深圳网页教务未能验证登录。请用同一学号重新网页登录，原课表已保留。</string>
+    <string name="import_failed">导入失败</string>
+    <string name="button_import">导入</string>
+    <string name="no_valid_date">请设置开始日期</string>
+    <string name="title_import_timetable">课表导入</string>
+    <string name="schedule_list_item_pattern">第%d节课</string>
+
+
+    <string name="timeline_head_free_title">今日空闲</string>
+    <string name="timeline_head_free_subtitle">享受当下！</string>
+    <string name="timeline_head_goodnight_title">夜深了</string>
+    <string name="timeline_head_goodnight_subtitle">晚安！</string>
+    <string name="timeline_head_goodmorning_title">早上好</string>
+    <string name="timeline_head_lunch_title">午餐时间</string>
+    <string name="timeline_head_lunch_subtitle">去哪吃?</string>
+    <string name="timeline_head_dinner_title">晚餐时间</string>
+    <string name="timeline_head_dinner_subtitle">去哪吃?</string>
+    <string name="timeline_head_normal_title">暂时没有事件</string>
+    <string name="timeline_head_normal_subtitle">自由安排</string>
+    <string name="timeline_head_finish_title">全部结束</string>
+    <string name="timeline_head_finish_subtitle">享受生活吧！</string>
+    <string name="timeline_head_nulluser_title">请先登录</string>
+    <string name="timeline_head_nulluser_subtitle">登录后享受更多服务</string>
+    <string name="timeline_head_nulldata_title">无数据</string>
+    <string name="timeline_head_nulldata_subtitle">请创建或导入课表</string>
+    <string name="timeline_head_notthisterm_title">假期</string>
+    <string name="timeline_head_notthisterm_subtitle">本学期未开始！</string>
+    <string name="title_activity_user_profile">ActivityUserProfile</string>
+    <string name="shortcut_empty_classroom_short">空教室</string>
+    <string name="shortcut_empty_classroom_long">空教室查询</string>
+    <string name="shortcut_explore_short">希塔</string>
+    <string name="shortcut_explore_long">希塔HITA</string>
+    <string name="shortcut_timetable_short">课表</string>
+    <string name="shortcut_timetable_long">课程表</string>
+    <string name="shortcut_news_short">信息窗</string>
+    <string name="shortcut_news_long">信息窗口</string>
+    <string name="title_activity_search">ActivitySearch</string>
+    <string name="update_dialog_title">有可用更新</string>
+    <string name="update_dialog_mes1">新版本</string>
+    <string name="update_dialog_mes2">发布时间</string>
+    <string name="button_confirm">确定</string>
+    <string name="button_cancel">取消</string>
+    <string name="guide_1p">欢迎使用HITSZ助手，以下为使用导航</string>
+    <string name="guide_1s">您可以点击其他位置跳过导航</string>
+    <string name="guide_3p">点击展开抽屉</string>
+    <string name="guide_3s">功能都在这啦</string>
+    <string name="guide_5p">点击进入日程表</string>
+    <string name="guide_5s">加强版课程表</string>
+    <string name="guide_6p">这里可以进行搜索</string>
+    <string name="guide_6s">HIT全局搜...</string>
+    <string name="guide_7p">登录HITSZ助手账号</string>
+    <string name="guide_7s">开启精彩体验吧</string>
+    <string name="notif_installQQ">请安装QQ后再反馈！</string>
+    <string name="drawer_username_null">登录</string>
+    <string name="drawer_signature_null">HITSZ助手账号</string>
+    <string name="drawer_signature_none">无签名</string>
+    <string name="main_drawer_menu_jwts">教务系统</string>
+    <string name="main_drawer_menu_ut">大学城内部网</string>
+    <string name="main_drawer_menu_info">校园动态</string>
+    <string name="main_drawer_menu_search">搜索</string>
+    <string name="main_drawer_menu_darkmode">深色模式</string>
+    <string name="main_drawer_menu_settings">设置</string>
+    <string name="main_drawer_menu_report">用户反馈</string>
+    <string name="main_drawer_menu_about">关于HITA</string>
+    <string name="main_drawer_co_authored">Co-authored by</string>
+    <string name="main_drawer_github_user">茶蘼</string>
+    <string name="main_drawer_github_project">离谱</string>
+    <string name="main_drawer_developer_mingyu">北极熊</string>
+    <string name="main_drawer_developer_ruannuo">软糯</string>
+    <string name="main_drawer_developer_jixing">纪行</string>
+    <string name="main_drawer_developer_radiant">RadiantAbyss</string>
+    <string name="about_reward_code_entry">Limpu 的赞赏码</string>
+    <string name="about_reward_code_title">Limpu 的赞赏码</string>
+    <string name="about_reward_code_close">关闭</string>
+    <string name="main_drawer_menu_curriculums">课表</string>
+    <string name="main_drawer_menu_studyassistant">助手</string>
+    <string name="main_drawer_menu_hita">希塔</string>
+    <string name="main_drawer_menu_theme">主题</string>
+    <string name="main_drawer_menu_theme_style">界面风格</string>
+    <string name="theme_style_changed">已切换到 %1$s</string>
+    <string name="theme_style_apple_glass_marker">玻璃艺术测试标记</string>
+    <string name="punch_success_normal">打卡成功</string>
+    <string name="punch_success_happy">打卡成功，祝你开心每一天</string>
+    <string name="punch_success_sad">打卡成功，加油呀！</string>
+    <string name="load_news_failed">加载新闻失败</string>
+    <string name="load_lecture_failed">加载讲座失败</string>
+    <string name="load_annouce_failed">加载通知失败</string>
+    <string name="punch_failed">打卡失败！</string>
+    <string name="maintab_navi">校园</string>
+    <string name="maintab_today">今日</string>
+    <string name="maintab_events">事务</string>
+    <string name="sign_up">注册</string>
+    <string name="log_in">登录</string>
+    <string name="navi_jw_title">教务功能</string>
+    <string name="navi_jw_jw_p">掌上教务</string>
+    <string name="navi_jw_jw_s">告别网页</string>
+    <string name="navi_jw_emptyclassroom_s">找地方学习</string>
+    <string name="navi_jw_xl_s">何时放假</string>
+    <string name="navi_jw_xl_p">校历</string>
+    <string name="navi_hint_text">长按卡片可以拖动调整次序哦</string>
+    <string name="navi_hint_button">知道啦</string>
+    <string name="navi_campus_title">校园生活</string>
+    <string name="navi_course_resource_title">课程资源</string>
+    <string name="navi_course_lookup">查询资源</string>
+    <string name="navi_course_lookup_sub">查询三个校区的课程资料</string>
+    <string name="navi_course_submit_pr">提交课程资料 PR</string>
+    <string name="navi_course_submit_pr_sub">欢迎关注HITCS和HOA谢谢喵</string>
+    <string name="navi_useful_links">实用网址</string>
+    <string name="navi_useful_links_sub">常用校内网站，点按打开，长按复制</string>
+    <string name="useful_links_copied">已复制链接</string>
+    <string name="useful_links_hint">点按打开链接，长按复制</string>
+    <string name="useful_links_empty_campus">当前校区暂无可用的校内网址</string>
+    <string name="useful_links_group_study">教学学习</string>
+    <string name="useful_links_group_affairs">信息与事务</string>
+    <string name="useful_links_group_network">网络与系统</string>
+    <string name="useful_links_group_resources">资源</string>
+    <string name="useful_link_jxypt">课程回放</string>
+    <string name="useful_link_jw">本研平台</string>
+    <string name="useful_link_lab">实验选课</string>
+    <string name="useful_link_mycos">教评网</string>
+    <string name="useful_link_grader">Grader 评测</string>
+    <string name="useful_link_cslab">实验指导书仓库</string>
+    <string name="useful_link_geniusta">GeniusTA</string>
+    <string name="useful_link_portal">信息门户</string>
+    <string name="useful_link_sz_president_mailbox">校长信箱</string>
+    <string name="useful_link_cist">信息学部</string>
+    <string name="useful_link_info">校内通知</string>
+    <string name="useful_link_yzb">研究生招生网</string>
+    <string name="useful_link_teacher_homepage">哈工大教师主页</string>
+    <string name="useful_link_xgb">学生工作网</string>
+    <string name="useful_link_xuefei">交学费</string>
+    <string name="useful_link_finance_reimbursement">财务报销</string>
+    <string name="useful_link_net">校园网</string>
+    <string name="useful_link_hpc">HPC 服务</string>
+    <string name="useful_link_instrument">仪器共享系统</string>
+    <string name="useful_link_mail">邮箱</string>
+    <string name="useful_link_hoa">HOA 课程资源</string>
+    <string name="useful_link_textbook">线上买教材</string>
+    <string name="useful_link_benbu_official">学校官网</string>
+    <string name="useful_link_benbu_today">今日哈工大</string>
+    <string name="useful_link_benbu_news">哈工大新闻网</string>
+    <string name="useful_link_benbu_future">未来技术学院官网</string>
+    <string name="useful_link_benbu_hituc">本科生院官网</string>
+    <string name="useful_link_benbu_xg">学工系统</string>
+    <string name="useful_link_benbu_jwes">本科生网上服务系统</string>
+    <string name="useful_link_benbu_jwts">本科教学管理与服务平台</string>
+    <string name="useful_link_benbu_ivpn">VPN 通道</string>
+    <string name="useful_link_benbu_portal">校园门户</string>
+    <string name="useful_link_benbu_hqfw">后勤网上服务大厅</string>
+    <string name="useful_link_benbu_map">校园地图</string>
+    <string name="useful_link_benbu_homepage">哈工大教师主页</string>
+    <string name="useful_link_benbu_lib">图书馆</string>
+    <string name="useful_link_hoa_fastdl">HOA 文件高速下载</string>
+    <string name="useful_link_szsj">思政实践平台</string>
+    <string name="useful_link_benbu_eelab">电路选课</string>
+    <string name="useful_link_weihai_openlab">实验室系统</string>
+    <string name="useful_link_weihai_jwts">本科教务</string>
+    <string name="useful_link_weihai_yjs">研究生教务</string>
+    <string name="useful_link_weihai_lib">图书馆</string>
+    <string name="useful_link_weihai_wlsy">大学物理实验</string>
+    <string name="useful_link_weihai_ilab">电工电子实验</string>
+    <string name="useful_link_weihai_news">校区新闻</string>
+    <string name="useful_link_weihai_notice">校区通知</string>
+    <string name="useful_link_weihai_xuegong">学工系统</string>
+    <string name="useful_link_weihai_job">就业系统</string>
+    <string name="useful_link_weihai_box">校长信箱</string>
+    <string name="useful_link_weihai_space">场地预约</string>
+    <string name="useful_link_weihai_portal">校园门户</string>
+    <string name="useful_link_weihai_ivpn">VPN</string>
+    <string name="useful_link_weihai_webvpn">数据库VPN</string>
+    <string name="useful_link_weihai_oa">办公系统</string>
+    <string name="useful_link_weihai_ids">身份认证</string>
+    <string name="useful_link_weihai_mail">电子邮箱</string>
+    <string name="useful_link_weihai_homepage">教师主页</string>
+    <string name="course_resource_open">查看课程资源</string>
+    <string name="course_detail_open">查看课程详情内容</string>
+    <string name="course_change_color">换颜色</string>
+    <string name="course_resource_contribute">追加课程补充</string>
+    <string name="course_resource_title">课程资源</string>
+    <string name="course_resource_submit_title">选择课程并追加内容</string>
+    <string name="course_resource_hint">输入课程名、课程代码或教师名</string>
+    <string name="course_resource_empty">没有找到相关课程资源</string>
+    <string name="course_resource_failed">课程资源加载失败</string>
+    <string name="external_resource_title">本部资源</string>
+    <string name="external_resource_hint">输入课程名搜索</string>
+    <string name="external_resource_empty">没有找到相关本部资料</string>
+    <string name="external_resource_failed">本部资料加载失败</string>
+    <string name="external_resource_source_hoa">HOA</string>
+    <string name="external_resource_source_hitcs">HITCS</string>
+    <string name="external_resource_source_fireworks">薪火笔记社</string>
+    <string name="external_resource_browse">浏览本部资料</string>
+    <string name="external_resource_toolbar_entry">本部资源</string>
+    <string name="unified_resource_title">课程资料</string>
+    <string name="unified_resource_hint">输入课程名、代码或教师名</string>
+    <string name="unified_resource_browse">浏览资料</string>
+    <string name="course_readme_loading">正在加载 README…</string>
+    <string name="course_readme_source">来源：%s</string>
+    <string name="course_readme_missing">还没有这门课程的内容，可以点击追加课程内容在临时仓库进行 PR。</string>
+    <string name="course_contribution_title">追加课程内容</string>
+    <string name="course_contribution_type">追加类型</string>
+    <string name="course_contribution_course">子课程</string>
+    <string name="course_contribution_section">章节</string>
+    <string name="course_contribution_section_hint">填写章节标题（如 考核/考试）</string>
+    <string name="course_contribution_teacher">教师</string>
+    <string name="course_contribution_teacher_hint">填写教师姓名</string>
+    <string name="course_contribution_topic">主题</string>
+    <string name="course_contribution_content">内容</string>
+    <string name="course_contribution_item_name">条目名称</string>
+    <string name="course_contribution_item_name_hint">填写条目名称即可</string>
+    <string name="course_contribution_item_name_textbook">教材名称（只需填写名称）</string>
+    <string name="course_contribution_item_name_resource">资源名称（只需填写名称）</string>
+    <string name="course_contribution_author_name">署名</string>
+    <string name="course_contribution_author_link">链接</string>
+    <string name="course_contribution_author_date">日期</string>
+    <string name="course_contribution_submit">提交追加 PR</string>
+    <string name="course_contribution_success">提交成功：%s</string>
+    <string name="course_contribution_fill_content">请填写内容</string>
+    <string name="course_contribution_fill_author">请填写署名</string>
+    <string name="course_contribution_fill_item_name">请填写条目名称</string>
+    <string name="course_contribution_pick_type">请选择追加类型</string>
+    <string name="course_contribution_pick_course">请选择子课程</string>
+    <string name="course_contribution_pick_section">请选择章节</string>
+    <string name="course_contribution_pick_teacher">请选择教师</string>
+    <string name="course_contribution_pick_date">选择日期</string>
+    <string name="course_contribution_mode_teacher_review">授课教师评价</string>
+    <string name="course_contribution_mode_section_append">章节补充</string>
+    <string name="course_contribution_mode_course_review">子课程评价</string>
+    <string name="course_contribution_mode_multi_teacher_review">子课程教师评价</string>
+    <string name="course_contribution_mode_multi_section_append">子课程章节补充</string>
+    <string name="course_contribution_existing_course">已有课程</string>
+    <string name="course_contribution_new_course">新建课程</string>
+    <string name="course_contribution_new_course_name">子课程名称</string>
+    <string name="course_contribution_new_course_hint">填写子课程名称</string>
+    <string name="course_contribution_course_exists">该子课程已存在，请选择已有课程</string>
+    <string name="course_contribution_preview">预览 PR</string>
+    <string name="course_contribution_preview_title">确认课程改动</string>
+    <string name="course_contribution_preview_files">将修改：%s</string>
+    <string name="course_contribution_confirm_submit">确认提交</string>
+    <string name="course_contribution_preview_empty">后端未返回可确认的预览内容</string>
+    <string name="course_contribution_preview_expired">表单已变更或页面已重建，请重新预览后提交</string>
+    <string name="course_contribution_preview_repository">目标仓库：%s</string>
+    <string name="course_contribution_back">返回</string>
+    <string name="score_summary_gpa">平均学分绩</string>
+    <string name="score_summary_official_gpa">GPA</string>
+    <string name="score_summary_rank">排名</string>
+    <string name="score_section_server">教务系统</string>
+    <string name="score_section_selected_term_official">所选学期 · 教务系统</string>
+    <string name="score_section_cumulative_official">累计数据 · 教务系统</string>
+    <string name="score_section_local_estimate">当前列表估算</string>
+    <string name="score_local_estimated_average">加权均分（估）</string>
+    <string name="score_local_numeric_credits">计入学分</string>
+    <string name="score_local_numeric_courses">课程数</string>
+    <string name="navi_campus_vote_p">态度墙</string>
+    <string name="navi_campus_billboard_p">食堂排行</string>
+    <string name="navi_mood_greet">Hi, 今天心情如何？</string>
+    <string name="navi_mood_title">今日校园心情</string>
+    <string name="navi_mood_point">分</string>
+    <string name="ade_title">添加课时</string>
+    <string name="ade_arrangement">日程</string>
+    <string name="ade_ddl">DDL</string>
+    <string name="ade_course">课程</string>
+    <string name="ade_exam">考试</string>
+    <string name="ade_namehint">输入名称…</string>
+    <string name="ade_tag2">标签2</string>
+    <string name="ade_tag3">标签3</string>
+    <string name="ade_pick_subject">选择科目</string>
+    <string name="ade_pick_time">设置上课时间段</string>
+    <string name="ade_pick_task">处理任务</string>
+    <string name="ade_pick_location">选择地点</string>
+    <string name="ade_wholeday">全天</string>
+    <string name="add_laf_detail_hint">输入详细内容</string>
+    <string name="button_post">发布</string>
+
+    <string name="usercenter_sync_autoupload">备份所有数据到服务器</string>
+    <string name="usercenter_sync_autoupload_hint">当时间表变更时，APP将自动备份数据</string>
+    <string name="usercenter_sync_download">下载云端数据到本地</string>
+    <string name="usercenter_sync_download_hint">这将清除本地数据，并置课表为教务课表</string>
+    <string name="usercenter_info_bind">认证学号</string>
+    <string name="usercenter_info_nick">昵称</string>
+    <string name="usercenter_info_signature">个性签名</string>
+    <string name="usercenter_info_username">账号</string>
+    <string name="usercenter_info_school">学院</string>
+    <string name="usercenter_info_realname">姓名</string>
+    <string name="days">%d天</string>
+    <string name="mood_title">校园心情指数</string>
+    <string name="signup_username">设置登录账号</string>
+    <string name="signup_password">密码</string>
+    <string name="signup_confirm_password">确认密码</string>
+    <string name="signup_nick">昵称</string>
+    <string name="grkb_import_xnxq">导入学期</string>
+    <string name="grkb_upload_teacher_hint">教师搜索现已改用官方教师展示平台，故该功能不建议开启</string>
+    <string name="grkb_attention">请注意</string>
+    <string name="grkb_attention_hint">导入后请务必核对教务网站上、学校发布的官方课表！</string>
+    <string name="grkb_upload_teacher">帮助完善教师数据库</string>
+    <string name="cjgl_xnxq">查询学期</string>
+    <string name="bind_stun_title">验证哈工大深圳学号</string>
+    <string name="bind_stun_stunum">学号</string>
+    <string name="bind_stun_password">统一身份登录密码</string>
+    <string name="add_task_title">添加待办</string>
+    <string name="add_task_name_hint">输入任务名...</string>
+    <string name="add_task_everyday">每日任务</string>
+    <string name="add_task_limitation">任务期限</string>
+    <string name="add_attitude_title">发布态度话题</string>
+    <string name="add_attitude_name">输入标题</string>
+    <string name="add_attitude_image">添加图片</string>
+    <string name="hitsz">哈工大深圳</string>
+    <string name="login_jwts_tysfrzdl">统一身份认证登录</string>
+    <string name="username">账号</string>
+    <string name="password">密码</string>
+    <string name="show_password">显示密码</string>
+    <string name="hide_password">隐藏密码</string>
+    <string name="hita_account">HITSZ助手</string>
+    <string name="app_slogan">Harbin Institute of Technology</string>
+    <string name="navi_campus_card_p">校园卡</string>
+    <string name="navi_jw_emptyclassroom_p">空教室查询</string>
+    <string name="notif_importdatafirst">请先创建或导入课表！</string>
+    <string name="logout_message">注销后，本地所有数据将会被清空</string>
+    <string name="tt_monday">一</string>
+    <string name="tt_tuesday">二</string>
+    <string name="tt_wednesday">三</string>
+    <string name="tt_thursday">四</string>
+    <string name="tt_friday">五</string>
+    <string name="tt_saturday">六</string>
+    <string name="tt_sunday">日</string>
+    <string name="tt_wholeday">全天</string>
+    <string name="tt_conflict_title">时间冲突</string>
+    <plurals name="user_center_you_have_punched">
+        <item quantity="other">累计%d天校园心情</item>
+    </plurals>
+    <string name="date_day">%d日</string>
+    <string name="week">第%d周</string>
+    <string name="week_str">第%s周</string>
+    <plurals name="count_week">
+        <item quantity="other">%d星期</item>
+    </plurals>
+    <plurals name="count_week_simplified">
+        <item quantity="other">%d周</item>
+    </plurals>
+    <string name="navi_semister_not_begun">学期未开始</string>
+    <string name="navi_semister_no_data">无学期数据</string>
+    <string name="navi_settings_title">设置导航页内容</string>
+    <string name="ade_no_suitable_allocation">没有找到合适的分配时间！</string>
+    <string name="ade_set_time_first">请先设置日期！</string>
+    <string name="pick_location">选择地点</string>
+    <string name="ade_exam_name">输入考试名称…</string>
+    <string name="ade_set_time_period">设置日期与时间段</string>
+    <string name="ade_set_date">设置日期</string>
+    <string name="ade_mode_batch">按节次批量</string>
+    <string name="ade_mode_free">自由时间段</string>
+    <string name="ade_pick_time_range">设置时间段</string>
+    <string name="ade_section_content">日程内容</string>
+    <string name="ade_content_existing">已有日程</string>
+    <string name="ade_content_custom">自定义日程</string>
+    <string name="ade_section_date">日期</string>
+    <string name="ade_date_single">单次</string>
+    <string name="ade_date_weekly">每周</string>
+    <string name="ade_pick_weekly_date">设置周数与星期</string>
+    <string name="ade_section_time">时间</string>
+    <string name="ade_time_clock">具体时间段</string>
+    <string name="ade_time_period">节次时间段</string>
+    <string name="ade_optional_location">地点（可选）</string>
+    <string name="ade_optional_teacher_note">教师/说明（可选）</string>
+    <string name="ade_incomplete">请填写完整信息</string>
+    <string name="label_activity_attitude">HITSZ态度墙</string>
+    <string name="label_activity_tasks">待办事项</string>
+    <string name="task_card_title_tasknum">待办</string>
+    <string name="task_card_title_notask">无待办</string>
+    <string name="task_card_title_ddlnum">DDL</string>
+    <string name="task_card_title_noddl">无DDL</string>
+    <string name="exam_card_noexam">无考试</string>
+    <string name="wholeday">全天</string>
+    <string name="dialog_pick_course_title">设置课程时间</string>
+    <string name="dialog_pick_course_to">到</string>
+    <string name="dialog_pick_course_label">选择上课周数：</string>
+    <string name="period">第%d节</string>
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="tda_tomorrow">后天</string>
+    <string name="pick_single_time_label1">周</string>
+    <string name="pick_single_time_label2">时</string>
+    <string name="pick_single_time_label3">分</string>
+    <string name="menu_timeable_draw_line">显示当前时间线</string>
+    <string name="menu_timeable_color">科目颜色</string>
+    <string name="menu_timeable_random_allocate">随机分配颜色</string>
+    <string name="dialog_title_random_allocate">是否随机生成各科目颜色？</string>
+    <string name="dialog_title_set_total_weeks">设置总周数</string>
+    <string name="attention">注意</string>
+    <string name="dialog_message_delete_curriculum">删除课表将删除一切与之关联的事件、科目、任务，确定吗？</string>
+    <string name="curriculum_manager_satrtat">开始日期</string>
+    <string name="curriculum_manager_total">%d周</string>
+    <string name="curriculum_manager_enable_color">启用科目颜色</string>
+    <string name="curriculum_manager_randomly_allocate_color">随机分配颜色</string>
+    <string name="menu_timeable_curriculum">课表管理</string>
+    <string name="snack_semester_notstarted">这个学期还没有开始哟</string>
+    <string name="dialog_tag1">标签1</string>
+    <string name="dialog_tag2">标签2</string>
+    <string name="dialog_time">时间</string>
+    <string name="dialog_date">日期</string>
+    <string name="dialog_teacher">教师</string>
+    <string name="dialog_classroom">教室</string>
+    <string name="dialog_period">节数</string>
+    <string name="dialog_this_course_s">该课时</string>
+    <string name="dialog_this_course_p">为本科目的第%d次课</string>
+    <string name="dialog_course_rate_p">课程自评</string>
+    <string name="dialog_course_rate_s">这堂课学得怎么样？</string>
+    <string name="notif_delete_success">删除成功！</string>
+    <string name="dialog_title_sure_delete">确定删除吗？</string>
+    <string name="dialog_title_select_delete">选择要删除的课程</string>
+    <string name="dialog_title_select_edit">选择要修改的课程</string>
+    <string name="none">无</string>
+    <string name="pick_teacher">选择教师</string>
+    <string name="pick_classroom">选择教室</string>
+    <string name="menu_logout_jw">清除教务登录信息</string>
+    <string name="menu_open_in_browser">浏览器打开</string>
+    <string name="menu_all_subjects">所有科目</string>
+    <string name="menu_search_teacher_website">查找教师网站</string>
+    <string name="menu_logout">注销</string>
+    <string name="menu_delete">删除</string>
+    <string name="menu_edit">修改</string>
+    <string name="settings_category_functions">功能开关</string>
+    <string name="settings_summary_task">开启后方可使用学习助手</string>
+    <string name="settings_title_task">任务模块(开发阶段)</string>
+    <string name="settings_summary_autologin">需要验证学号并设置本地登录密码</string>
+    <string name="settings_title_autologin">后台自动登录教务</string>
+    <string name="settings_title_jwpassword">设置教务登录密码</string>
+    <string name="settings_summary_jwpassword">出于隐私安全，密码不会保存在云</string>
+    <string name="settings_title_darkmode">深色模式选项</string>
+    <string name="settings_summary_darkmode">设置大可莫得开启时机</string>
+    <string name="settings_category_timetable">课程表设置</string>
+    <string name="settings_summary_colormode">为不同科目着色，关闭则显示主题渐变色</string>
+    <string name="settings_title_colormode">启用科目颜色</string>
+    <string name="settings_category_app">应用设置</string>
+    <string name="settings_summary_auto_check_update">建议开启</string>
+    <string name="settings_title_auto_check_update">进入app自动检查更新</string>
+    <string name="settings_summary_auto_download_wifi">建议开启</string>
+    <string name="settings_title_auto_download_wifi">Wifi自动下载更新</string>
+    <string name="setting_summary_always_on_notifi">其实挺方便哒</string>
+    <string name="setting_title_always_on_notifi">常驻通知栏</string>
+    <string name="settings_not_set_yet">未设置</string>
+    <string name="settings_already_set">已设置</string>
+    <string name="settings_noti_loginfirst">请先登录验证学号</string>
+    <string name="settings_noti_bindfirst">请先验证学号</string>
+    <string name="settings_noti_bound_to">验证学号:%s</string>
+    <string name="settings_category_auto_login">自动登录设置</string>
+    <string name="label_activity_settings">设置</string>
+    <string name="label_activity_utmood">HITSZ校园心情</string>
+    <string name="mood_0">哀鸿遍野</string>
+    <string name="mood_1">嘤嘤嘤</string>
+    <string name="mood_2">心情糟糕</string>
+    <string name="mood_3">烦闷</string>
+    <string name="mood_4">一般</string>
+    <string name="mood_5">不错</string>
+    <string name="mood_6">很棒</string>
+    <string name="mood_7">棒极了</string>
+    <string name="mood_8">高兴疯了</string>
+    <string name="label_activity_empty_classroom">空教室查询</string>
+    <string name="label_activity_score_inquiry">成绩查询</string>
+    <string name="label_activity_exam_inquiry">考试查询</string>
+    <string name="import_all_exams">导入全部考试</string>
+    <string name="importing_exams">正在导入全部考试...</string>
+    <string name="import_exams_success">已导入 %d 场考试</string>
+    <string name="import_exams_partial">已导入 %1$d/%2$d 场考试</string>
+    <string name="import_exams_failed">导入失败</string>
+    <string name="no_exams_to_import">没有可导入的考试</string>
+    <string name="all_exams_imported">所有考试已导入</string>
+    <string name="subject_compulsory">性质</string>
+    <string name="subject_credit">课程学分</string>
+    <string name="subject_total">总学时</string>
+    <string name="subject_exam">考试课</string>
+    <string name="subject_title_info">科目信息</string>
+    <string name="subject_code">课程代码</string>
+    <string name="subject_xnxq">学年学期</string>
+    <string name="subject_type">课程类别</string>
+    <string name="subject_type_detail">选课类别 / 课程类别 / 课程性质</string>
+    <string name="subject_school">开设部门</string>
+    <string name="subject_title_all_courses">所有课时</string>
+    <string name="subject_progress_text">进度</string>
+    <string name="subject_self_rate">自评点数</string>
+    <string name="subject_title_scores">成绩</string>
+    <string name="subject_score_none">还没有成绩信息，试试登录教务系统同步吧</string>
+    <string name="subject_color">课程颜色</string>
+    <string name="score_credit">课程学分</string>
+    <string name="score_hours">总学时</string>
+    <string name="score_code">课程代码</string>
+    <string name="score_property">课程性质</string>
+    <string name="score_category">课程类别</string>
+    <string name="score_school_name">开设院系</string>
+    <string name="score_assess_method">考察方式</string>
+    <string name="score_reminder_title">成绩提醒</string>
+    <string name="score_reminder_subtitle">有新成绩时提醒我</string>
+    <string name="score_reminder_notification_title">有新成绩</string>
+    <string name="score_reminder_notification_more">%1$s 等%2$d门课程已出成绩</string>
+    <string name="course_selection_notification_channel_name">深圳选课任务</string>
+    <string name="course_selection_notification_waiting">选课任务等待执行</string>
+    <string name="course_selection_notification_running">正在执行选课任务</string>
+    <string name="course_selection_notification_completed">选课任务已完成</string>
+    <string name="course_selection_notification_failed">选课任务未完成，请查看结果</string>
+    <string name="course_selection_exact_alarm_permission_explanation">无法安排精确执行时间。请在系统设置中允许 HITA 使用“闹钟和提醒”，然后重新创建任务。</string>
+    <string name="course_selection_unknown_result_recovery">任务中断，提交结果未知，未重试。</string>
+    <string name="course_selection_job_expired">任务执行时间已过，未提交任何选课请求。</string>
+    <string name="course_selection_schedule_range_error">执行时间必须设置在当前时间的500毫秒至24小时内。</string>
+    <string name="course_selection_select_for_submission">加入提交</string>
+    <string name="course_selection_selected_for_submission">已加入提交</string>
+    <string name="course_selection_selected_count">已选择 %1$d 门课程</string>
+    <string name="course_selection_submit_now">立即提交</string>
+    <string name="course_selection_schedule_submit">定时提交</string>
+    <string name="course_selection_immediate_title">确认立即提交</string>
+    <string name="course_selection_real_side_effect_warning">这是教务系统真实选课操作。确认后会立即创建任务并提交以下课程，每门课程只提交一次。</string>
+    <string name="course_selection_selected_courses_title">将提交以下课程：</string>
+    <string name="course_selection_course_name_item">• %1$s</string>
+    <string name="course_selection_confirm_submit">确认真实提交</string>
+    <string name="course_selection_notification_permission_required">定时选课需要通知权限，以便在后台执行时显示任务状态。</string>
+    <string name="course_selection_exact_alarm_title">需要精确闹钟权限</string>
+    <string name="course_selection_exact_alarm_not_granted">未允许“闹钟和提醒”，定时任务尚未创建。</string>
+    <string name="course_selection_schedule_changed">选课对象、学期或教务会话已变更，定时任务尚未创建。</string>
+    <string name="course_selection_open_exact_alarm_settings">打开“闹钟和提醒”设置</string>
+    <string name="course_selection_choose_date">选择执行日期</string>
+    <string name="course_selection_next_to_time">下一步：选择时间</string>
+    <string name="course_selection_choose_time">选择执行时间</string>
+    <string name="course_selection_schedule_date">执行日期：%1$s</string>
+    <string name="course_selection_seconds">秒（0–59）</string>
+    <string name="course_selection_invalid_seconds">请输入 0 至 59 之间的秒数。</string>
+    <string name="course_selection_schedule_course_count">将为 %1$d 门课程创建定时任务；到点后每门课程只提交一次。</string>
+    <string name="course_selection_create_schedule">创建定时任务</string>
+    <string name="course_selection_active_jobs">进行中的选课任务</string>
+    <string name="course_selection_recent_jobs">最近的已结束任务</string>
+    <string name="course_selection_job_course_count">%1$d 门课程</string>
+    <string name="course_selection_job_schedule">执行时间：%1$s</string>
+    <string name="course_selection_job_course_result">%1$s · %2$s</string>
+    <string name="course_selection_cancel_job">取消任务</string>
+    <string name="course_selection_reconfirm_results">重新查询结果</string>
+    <string name="course_selection_status_waiting">等待执行</string>
+    <string name="course_selection_status_running">正在执行</string>
+    <string name="course_selection_status_completed">已完成</string>
+    <string name="course_selection_status_partial">部分完成</string>
+    <string name="course_selection_status_failed">执行失败</string>
+    <string name="course_selection_status_cancelled">已取消</string>
+    <string name="course_selection_result_confirmed">已确认选中</string>
+    <string name="course_selection_result_unconfirmed">尚未确认</string>
+    <string name="course_selection_result_business_failure">教务拒绝</string>
+    <string name="course_selection_result_auth_required">登录已失效</string>
+    <string name="eas_session_expired_title">教务登录已过期</string>
+    <string name="eas_session_expired_message">课表自动刷新失败：教务系统登录已过期。重新登录后将立即刷新课表。</string>
+    <string name="eas_relogin_now">重新登录</string>
+    <string name="eas_relogin_later">稍后</string>
+    <string name="eas_relogin_entry">重新登录教务</string>
+    <string name="shenzhen_course_catalog_title">深圳课程浏览</string>
+    <string name="shenzhen_course_catalog_subtitle">教务选课池 · 全校课表（需 Web 登录）</string>
+    <string name="eas_session_expired">教务登录已过期，登录后可继续查询。</string>
+    <string name="eas_session_expired_cached">教务登录已过期，正在显示 %1$s 的数据。</string>
+    <string name="eas_session_expired_cached_no_time">教务登录已过期，正在显示上次的数据。</string>
+    <string name="eas_refresh_failed">教务数据刷新失败，请稍后重试。</string>
+    <string name="eas_session_expired_short">教务登录已过期，点此重新登录</string>
+    <string name="course_selection_result_unknown">结果未知</string>
+    <string name="course_selection_result_waiting">等待提交</string>
+    <string name="course_selection_result_running">正在处理</string>
+    <string name="course_selection_result_missing">没有可确认的结果</string>
+    <string name="course_selection_job_created">选课任务已创建。</string>
+    <string name="course_selection_job_cancelled">等待中的选课任务已取消。</string>
+    <string name="course_selection_reconfirmation_started">正在重新查询教务结果，不会再次提交。</string>
+    <string name="course_selection_choose_term_first">请先选择课程所在学期。</string>
+    <string name="course_selection_choose_pool_first">请先选择课程类型。</string>
+    <string name="course_selection_choose_courses_first">请先选择要提交的课程。</string>
+    <string name="course_selection_too_many_courses">一次最多选择 %1$d 门课程。</string>
+    <string name="course_selection_job_creation_failed">选课任务创建失败，请检查是否已有相同的等待任务。</string>
+    <string name="course_selection_job_cannot_cancel">只有等待中的任务可以取消。</string>
+    <string name="course_selection_reconfirmation_failed">重新查询教务结果失败；未再次提交课程。</string>
+    <string name="course_selection_planning_data_loading">正在加载本学期日期与作息，请稍后再试。</string>
+
+    <string name="navi_credit_stats">学分统计</string>
+    <string name="credit_stats_title">学分统计</string>
+    <string name="credit_total">总学分</string>
+    <string name="credit_total_subjects">课程数</string>
+    <string name="credit_spa_subtotal">计入平均学分绩</string>
+    <string name="credit_non_spa_subtotal">不计入</string>
+    <string name="credit_no_data">暂无科目数据，请先导入课表</string>
+    <string name="credit_data_from_timetable">数据来源于本地课表科目</string>
+    <string name="credit_set_goal">设置学分目标</string>
+    <string name="credit_expand_detail">查看领域分布</string>
+    <string name="credit_collapse_detail">收起</string>
+    <string name="credit_format">%.1f 学分</string>
+    <string name="credit_goal_progress_format">%1$.1f / %2$.1f</string>
+    <string name="credit_type_required">必修</string>
+    <string name="credit_type_required_check">必修（考查）</string>
+    <string name="credit_type_limited">限选</string>
+    <string name="credit_type_elective">任选</string>
+    <string name="credit_type_mooc">MOOC</string>
+    <string name="credit_type_unknown">其他</string>
+    <string name="credit_field_row">· %1$s  %2$.1f 学分</string>
+
+    <plurals name="credit_subject_count">
+        <item quantity="one">%d 门课</item>
+        <item quantity="other">%d 门课</item>
+    </plurals>
+
+    <string name="exam_time">时间</string>
+    <string name="exam_type">类型</string>
+    <string name="pick_exam_term">选择学期</string>
+    <string name="pick_exam_type">选择考试类型</string>
+    <string name="exam_type_all">全部</string>
+    <string name="exam_type_midterm">期中</string>
+    <string name="exam_type_final">期末</string>
+    <string name="exam_memo_hint">暂无考试安排，下拉刷新试试</string>
+    <string name="dialog_view_course_detail">查看课程详情内容</string>
+    <string name="timetable_label_mode_period">左侧显示节次</string>
+    <string name="timetable_auto_reimport">打开应用时自动刷新课表和考试</string>
+    <string name="timetable_evening_hint_title">显示“还有更多课程”提示</string>
+    <string name="timetable_zoom_expanded">放大</string>
+    <string name="timetable_zoom_expanded_desc">按小时滚动</string>
+    <string name="timetable_zoom_compressed">缩小</string>
+    <string name="timetable_zoom_compressed_desc">全天一屏</string>
+    <string name="timetable_font_size">课程文字大小</string>
+    <string name="timetable_font_size_small">小字</string>
+    <string name="timetable_font_size_small_desc">紧凑显示更多</string>
+    <string name="timetable_font_size_default">默认</string>
+    <string name="timetable_font_size_default_desc">标准字号</string>
+    <string name="timetable_font_size_large">大字</string>
+    <string name="timetable_font_size_large_desc">稍微大一点</string>
+    <string name="exam_location">地点</string>
+    <string name="exam_term">学期</string>
+    <string name="exam_campus">学校</string>
+    <string name="search_hint">输入关键字...</string>
+    <string name="beta_updates_title">接收公测更新</string>
+    <string name="beta_updates_off">仅检查正式版。加入后也会检查 Beta 和 RC 版本。</string>
+    <string name="beta_updates_on">已加入公测。关闭后保留当前版本和数据，等待更高的正式版。</string>
+    <string name="beta_join_title">加入 HITA 公测？</string>
+    <string name="beta_join_message">公测版可能出现故障。安装后会覆盖当前版本，建议提前备份课表。退出公测不会自动降级。每次安装仍需你确认。</string>
+    <string name="beta_join">加入公测</string>
+    <string name="beta_new_version">发现公测更新</string>
+    <string name="beta_network_failed">连接公测更新服务失败，请检查网络后重试。</string>
+    <string name="beta_tls_failed">无法建立安全连接，已停止本次公测更新。</string>
+    <string name="beta_rate_limited">公测更新请求过于频繁，请稍后再试。</string>
+    <string name="beta_service_failed">暂时无法取得公测版本信息，请稍后重试。</string>
+    <string name="beta_info_invalid">公测版本信息校验失败，已停止本次更新。</string>
+    <string name="beta_checking">正在核对公测版本…</string>
+    <string name="apk_download_mirror">正在从 HITA 镜像下载 · %1$d%%</string>
+    <string name="apk_download_github">镜像不可用，已切换到 GitHub · %1$d%%</string>
+    <string name="apk_check_failed">安装包与发布信息或应用签名不符，已停止安装。</string>
+    <string name="apk_download_failed">镜像和 GitHub 均未下载成功，请检查网络后重试。</string>
+    <string name="beta_verifying">正在校验安装包…</string>
+    <string name="beta_unavailable">无法确认公测推荐仍然有效，已停止安装。请重新检查更新。</string>
+    <string name="beta_download_failed">公测包下载失败，请稍后重新检查更新。</string>
+    <string name="beta_verify_failed">公测安装包与发布信息或当前签名不符，已停止安装。</string>
+    <string name="beta_install_failed">未能打开系统安装器，请在前台重新检查更新。</string>
+    <string name="check_for_update">检查更新</string>
+    <string name="start_download">开始下载</string>
+    <string name="install">安装</string>
+    <string name="pause">暂停</string>
+    <string name="continue_download">继续下载</string>
+    <string name="update_version">版本：</string>
+    <string name="update_size">文件大小：</string>
+    <string name="update_release_time">发布时间：</string>
+    <string name="update_log">更新日志：</string>
+    <string name="version">版本：</string>
+    <string name="label_activity_about_hita">关于</string>
+    <string name="release_history">历史版本</string>
+    <string name="release_history_empty">暂无历史版本信息</string>
+    <string name="release_history_failed">历史版本加载失败</string>
+    <string name="new_version_available">检测到版本更新</string>
+    <string name="already_up_to_date">已是最新版本！</string>
+    <string name="update_available">检查到更新</string>
+    <string name="check_for_update_failed">检查更新失败！</string>
+    <string name="delete_installation_package">删除安装包</string>
+    <string name="timeline_head_ongoing_subtitle">正在进行</string>
+    <string name="timelinr_goodmorning_subtitle">今天共有%d节课</string>
+    <string name="timeline_gonow_subtitle">%d分钟后开始</string>
+    <string name="timeline_exam_reminder_subtitle">即将考试，记得备考</string>
+    <string name="timeline_exam_reminder_tag">即将考试</string>
+    <string name="widget_exam_reminder_prefix">即将考试 · %s</string>
+    <string name="timeline_countdown_template_hour">%.1f小时后</string>
+    <string name="timeline_countdown_template_minute">%d分钟后</string>
+    <string name="timeline_counting_middle">后进行</string>
+    <string name="timeline_counting_free">接下来没事了</string>
+    <string name="unknown_location">未知地点</string>
+    <string name="unknown_location_widget">未知</string>
+    <string name="progress">进度</string>
+    <string name="bind">验证</string>
+    <string name="set_signature">设置个性签名</string>
+    <string name="notif_signature_updated">更改签名成功</string>
+    <string name="notif_signature_update_failed">更改签名失败,请尝试重新登录</string>
+    <string name="notif_set_nick">设置昵称</string>
+    <string name="notif_nick_updated">更改昵称成功</string>
+    <string name="notif_nick_update_failed">更改昵称失败，请尝试重新登录</string>
+    <string name="notif_bind_studentnumber_success">验证学号成功</string>
+    <string name="notif_bind_studentnumber_already">该学号已验证至其他账号！</string>
+    <string name="user_info_updated">已更新用户信息</string>
+    <string name="dialog_message_bind_failed">验证失败！</string>
+    <string name="button_try_again">再来一次</string>
+    <string name="notif_migrate_data_failed">迁移数据失败</string>
+    <string name="dialog_title_already_bound_to">该学号已验证至%1$s(%2$s)</string>
+    <string name="dialog_item_migrate_data">迁移该账号数据至本账号</string>
+    <string name="login_success">登录成功</string>
+    <string name="wrong_username">用户名不存在</string>
+    <string name="wrong_password">密码错误</string>
+    <string name="login_failed">登录失败</string>
+    <string name="enter_username">请输入用户名</string>
+    <string name="enter_password">请输入密码</string>
+    <string name="sync_success">成功同步该账号的课表！</string>
+    <string name="sync_error">同步用户数据出错！</string>
+    <string name="no_data_on_cloud">云端没有数据！</string>
+    <string name="curriculum_updated">已更新课表参数</string>
+    <string name="enter_name">输入名称…</string>
+    <string name="give_me_that_permission">请授予HITSZ助手勿扰权限</string>
+    <string name="mute_assistant">上课静音助手</string>
+    <string name="mute_assistant_tag1">上课前</string>
+    <string name="mute_assistant_tag2">分钟开启静音</string>
+    <string name="mute_assistant_tag3">下课时自动关闭静音模式</string>
+    <string name="mute_assistant_tag4">强制静音</string>
+    <string name="mute_assistant_tag5">上课时监听音量调节事件，强制归零。 一定程度上抗击恶意APP</string>
+    <string name="preview_assistant_tag1">自动生成预习任务</string>
+    <string name="preview_assistant_tag2">每天花</string>
+    <string name="preview_assistant_tag3">分钟预习</string>
+    <string name="preview_assistant_tag4">仅安排考试课</string>
+    <string name="preview_assistant_tag5">APP将综合科目信息与用户喜好，为重要性强的科目安排预习复习等任务，也会为任务自动分配处理事件，帮助你的学习生活么么哒</string>
+    <string name="label_activity_learning_assistant">学习助手</string>
+    <string name="delete_curriculum">删除课程表</string>
+    <string name="tab_hitsz_website_info">哈工深官网</string>
+    <string name="load_more">加载更多</string>
+    <string name="web_total_searched">共搜索到%1$d条结果(显示%2$d条)</string>
+    <string name="nothing_found">没有搜索到结果</string>
+    <string name="teacher_total_searched">共查找到%d位教师</string>
+    <string name="tab_search_teacher">教师</string>
+    <string name="email">邮箱</string>
+    <string name="phone">电话</string>
+    <string name="address">地址</string>
+    <string name="no_teacher_contact_data">无数据</string>
+    <string name="teacher_no_page">暂时没有更多信息</string>
+    <string name="tab_search_zsw">哈工深招生网</string>
+    <string name="zsw_total_searched">共查找到%d条信息</string>
+    <string name="posted_in">发布于</string>
+    <string name="total_views">浏览量</string>
+    <string name="search_connect_error">网络出错，请重试</string>
+    <string name="search_resolve_error">解析出错，请重试</string>
+    <string name="tab_search_library">图书馆</string>
+    <string name="lib_ut">大学城</string>
+    <string name="lib_sz">深圳市</string>
+    <string name="tab_search_timetable">时间表</string>
+    <string name="timetable_total_searched">共查找到%d件事件</string>
+    <string name="navi_campus_search_p">HIT全局搜</string>
+    <string name="navi_campus_hita_p">希塔</string>
+    <string name="use_vpn_hint">校外请使用官方vpn连接</string>
+    <string name="attitude_tabs_latest_created">最新</string>
+    <string name="attitude_tabs_latest_updated">最近互动</string>
+    <string name="attitude_tabs_weekly_top">近期最热</string>
+    <string name="attitude_tabs_history_top">总榜</string>
+    <string name="teacher_temp_label">助手服务器暂存</string>
+    <string name="tab_search_location">地点</string>
+    <string name="location_total_searched">共找到%d个地点</string>
+    <string name="time_format_1">%1$d小时%2$d分钟</string>
+    <string name="time_format_2">%d分钟</string>
+    <string name="time_format_2_simplified">%d分</string>
+    <string name="time_format_3">%d小时</string>
+    <string name="time_format_3_simplified">%d时</string>
+    <string name="theme_name_red">鲜艳红</string>
+    <string name="theme_name_pink">爱人粉</string>
+    <string name="theme_name_brown">低调棕</string>
+    <string name="theme_name_blue">晴空蓝</string>
+    <string name="theme_name_grey">谷歌灰</string>
+    <string name="theme_name_android">安卓绿</string>
+    <string name="theme_name_purple">直男紫</string>
+    <string name="theme_name_green">原谅绿</string>
+    <string name="theme_name_deep_orange">百香橙</string>
+    <string name="theme_name_normal_blue">纯蓝</string>
+    <string name="theme_name_cyan">光亮青</string>
+    <string name="theme_name_amber">琥珀</string>
+    <string name="theme_name_rose">俺高贵</string>
+    <string name="theme_name_vice">罪恶都市</string>
+    <string name="theme_name_mild">温和绿</string>
+    <string name="theme_name_morning">晨光</string>
+    <string name="theme_name_ph">仅深色-没有证据</string>
+    <string name="theme_name_p30">天空之镜</string>
+    <string name="theme_name_hit">哈工大蓝</string>
+    <string name="theme_name_cruelsummer">残酷夏日</string>
+    <string name="theme_name_mi">50度灰</string>
+    <string name="theme_name_diechilan" translatable="false">古风色-蝶翅蓝</string>
+    <string name="theme_name_tan" translatable="false">古风色-檀</string>
+    <string name="theme_name_yadinglv" translatable="false">古风色-亚丁绿</string>
+    <string name="theme_name_manjianghong" translatable="false">古风色-满江红</string>
+    <string name="theme_name_cyberpunk">仅深色-赛博朋克</string>
+    <string name="xsxk_xnxq">选择学期</string>
+    <string name="jw_xk_tabs_bx">必修</string>
+    <string name="jw_xk_tabs_xx">限选</string>
+    <string name="jw_xk_tabs_cxyx">创新研修</string>
+    <string name="jw_xk_tabs_cxsy">创新实验</string>
+    <string name="jw_xk_tabs_ty">体育</string>
+    <string name="jw_xk_tabs_fankzy">方案内跨专业</string>
+    <string name="jw_xk_tabs_kzy">跨专业</string>
+    <string name="subject_name">课程中文名称</string>
+    <string name="subject_lang">授课语言</string>
+    <string name="subject_name_en">课程英文名称</string>
+    <string name="subject_tag">备注</string>
+    <string name="subject_descrip">课程简介</string>
+    <string name="subject_descrip_en">课程英文简介</string>
+    <string name="subject_guideline">课程大纲附件</string>
+    <string name="subject_guideline_en">课程大纲英文附件</string>
+    <string name="subject_teacher_name">教师姓名</string>
+    <string name="subject_teacher_responsible">是否负责人</string>
+    <string name="subject_teacher_files">教学资料</string>
+    <string name="subject_jw_title">教务课程详情</string>
+    <string name="download_fail">下载出错</string>
+    <string name="download_success">文件下载完成</string>
+    <string name="downloading">下载中....</string>
+    <string name="download_open_folder">点击打开文件目录</string>
+    <string name="subject_jw_download_begin">开始下载，通知栏查看进度</string>
+    <string name="jw_xk_tabs_yx">已选课程</string>
+    <string name="download_file_progress_pattern">还有%d个文件</string>
+    <string name="xk_opoup_subject_detail">课程详情</string>
+    <string name="xk_opoup_click_jump">点击查看</string>
+    <string name="jw_tabs_xk">选课</string>
+    <string name="jw_tabs_frkb">课表导入</string>
+    <string name="jw_tabs_cj">成绩管理</string>
+    <string name="jw_tabs_grcj">个人成绩</string>
+    <string name="subjet_jw_detail_click_jump">点击进入</string>
+    <string name="subject_jw_detail">教务网课程详情页</string>
+    <string name="jw_xk_tabs_mooc">MOOC</string>
+    <string name="jw_xk_tabs_wlts">文理通识</string>
+    <string name="jw_xk_tabs_cx">重修</string>
+    <string name="app_notification_channel2_id">hita_channel2</string>
+    <string name="notifi_import_first">请登录并创建课表后使用</string>
+    <string name="app_notification_channel3_id">hita_channel3</string>
+    <string name="settings_summary_timetable_back">点击按钮快速回到本周</string>
+    <string name="settings_title_timetable_back">显示“回到本周”浮动按钮</string>
+    <string name="settings_title_timetable_card_height">事件卡片高度（像素/小时）</string>
+    <string name="settings_summary_timetable_card_height">点击恢复默认</string>
+    <string name="settings_title_timetable_card_opacity">卡片背景不透明度</string>
+    <string name="settings_title_timetable_card_text_bold">卡片字体加粗</string>
+    <string name="settings_summary_timetable_card_text_bold">有时挺好看的</string>
+    <string name="settings_title_timetable_card_icon_enable">卡片显示小圆圈</string>
+    <string name="settings_summary_timetable_card_icon_enable">关闭则文字上移</string>
+    <string name="settings_title_timetable_card_title_gravity">标题对齐方式</string>
+    <string name="settings_summary_timetable_card_title_gravity">仅设置事件名称的显示方式</string>
+    <string name="settings_title_timetable_card_background">卡片背景</string>
+    <string name="settings_title_timetable_card_title_color">卡片标题颜色</string>
+    <string name="settings_title_timetable_card_subtitle_color">卡片副标题颜色</string>
+    <string name="settings_title_timetable_card_title_alpha">标题不透明度</string>
+    <string name="settings_title_timetable_card_subtitle_alpha">副标题不透明度</string>
+    <string name="settings_title_timetable_preset">预设样式配置</string>
+    <string name="settings_summary_timetable_preset">使用预设配置下面的选项</string>
+    <string name="settings_title_timetable_card_icon_color">小圆圈颜色</string>
+    <string name="menu_timetable_style">详细样式</string>
+    <string name="preference_tabs_basic">基本设置</string>
+    <string name="preference_tabs_appearance">外观设置</string>
+    <string name="preference_tabs_others">其他设置</string>
+    <string name="settings_summary_timetable_animation">有可能造成卡顿</string>
+    <string name="settings_title_timetable_animation">启用卡片动画</string>
+    <string name="class_assistant">事件开始提醒</string>
+    <string name="give_me_notification_permission">请手动授予APP弹出悬浮通知的权限</string>
+    <string name="mute_on">已开启静音</string>
+    <string name="HITSZ_study_assistant">HITSZ学习助手</string>
+    <string name="event_notify_soon">马上开始啦！</string>
+    <string name="mute_off">已关闭静音</string>
+    <string name="curriculum_none">没有课表</string>
+    <string name="curriculum_changed">已切换当前课表</string>
+    <string name="curriculum_manager_name">课表名称</string>
+    <string name="curriculum_manager_ttweeks">总周数</string>
+    <string name="notifi_curriculum_set_name">设置课表名称</string>
+    <string name="choose_or_add_subject">选择或添加科目</string>
+    <string name="notifi_atleast_oneweek">请至少指定一周</string>
+    <string name="ade_subject_name">输入课程名称...</string>
+    <string name="choose_subject">选择已有科目</string>
+    <string name="ade_pick_teacher">选择教师</string>
+    <string name="new_subject_created">已创建新的科目</string>
+    <string name="add_course_done">已添加课程</string>
+    <string name="add_event_done">事件已添加</string>
+    <string name="notifi_input_teacher">请输入教师名称！</string>
+    <string name="add_subject">添加科目与课时</string>
+    <string name="delete_success">删除成功</string>
+    <string name="delete_failed">删除失败</string>
+    <string name="dialog_message_delete_subject">这将删除该科目的所有课程和考试事件，确定删除吗？</string>
+    <string name="delete_subject">删除科目</string>
+    <string name="import_curriculum">添加课表</string>
+    <string name="new_curriculum">新建空课表</string>
+    <string name="import_from_jw">教务系统导入</string>
+    <string name="import_from_excel">Excel文件导入</string>
+    <string name="import_excel_success">成功从Excel文件中导入%d个课表</string>
+    <string name="curriculum_created">已新建课表</string>
+    <string name="subject_mooc">MOOC</string>
+    <string name="main_drawer_menu_user">账号</string>
+    <string name="sync_subjects_info_to_curriculum">同步课程详情到当前课表</string>
+    <string name="subject_sync_success">成功同步%d个科目的信息！</string>
+    <string name="subject_sync_failed">同步失败！</string>
+    <string name="excel_hint1">查看格式要求和模板文件</string>
+    <string name="excel_hint2">从文件管理器选择Excel文件</string>
+    <string name="switch_curriculum">切换</string>
+    <string name="check_your_network">请检查网络连接</string>
+    <string name="subject_operation_hint">开启了颜色，点击科目卡片右方的颜色图标即可编辑颜色。</string>
+    <string name="subject_sync_hint">可以前往教务系统的“已选”课程页面，一键同步课程详情信息</string>
+    <string name="exam_place">考场</string>
+    <string name="search">搜索</string>
+    <string-array name="curriculum_tabs">
+        <item>科目</item>
+        <item>教师</item>
+        <item>设置</item>
+    </string-array>
+    <string-array name="user_center_tabs">
+        <item>资料</item>
+        <item>校园</item>
+
+        <item>同步</item>
+    </string-array>
+    <string-array name="months">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+    <string-array name="months_full">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+    <string-array name="dow1">
+        <item>星期一</item>
+        <item>星期二</item>
+        <item>星期三</item>
+        <item>星期四</item>
+        <item>星期五</item>
+        <item>星期六</item>
+        <item>星期日</item>
+    </string-array>
+    <string-array name="dow2">
+        <item>周一</item>
+        <item>周二</item>
+        <item>周三</item>
+        <item>周四</item>
+        <item>周五</item>
+        <item>周六</item>
+        <item>周日</item>
+    </string-array>
+    <string-array name="laf_tabs">
+        <item>广场</item>
+        <item>话题</item>
+        <item>关注</item>
+    </string-array>
+    <string-array name="navi_setting_items">
+        <item>校园心情</item>
+        <item>教务功能</item>
+        <item>校区新闻</item>
+        <item>校园生活</item>
+    </string-array>
+    <string-array name="community_comment_item">
+        <item>删除评论</item>
+        <item>回复评论</item>
+        <item>复制评论</item>
+    </string-array>
+    <string-array name="profile_policy_items">
+        <item>不展示真实信息给任何人</item>
+        <item>展示给我关注的人</item>
+        <item>展示给任何人</item>
+    </string-array>
+    <string-array name="leaderboard_tabs">
+        <item>食堂排行</item>
+    </string-array>
+    <string-array name="news_tabs">
+        <item>校区要闻</item>
+        <item>综合新闻</item>
+        <item>讲座信息</item>
+        <item>通知公告</item>
+        <item>校园动态</item>
+
+    </string-array>
+    <string-array name="preference_dark_mode">
+        <item>手动开关</item>
+        <item>跟随系统（仅测试原生和MIUI11）</item>
+    </string-array>
+    <string-array name="preference_card_title_gravity">
+        <item>居中</item>
+        <item>顶部</item>
+        <item>底部</item>
+    </string-array>
+    <string-array name="preference_card_background">
+        <item>主题渐变色</item>
+        <item>主题色Primary</item>
+        <item>主题色Accent</item>
+    </string-array>
+    <string-array name="preference_card_title_color">
+        <item>科目颜色</item>
+        <item>白色</item>
+        <item>黑色</item>
+        <item>主题色Primary</item>
+        <item>主题色Accent</item>
+    </string-array>
+    <string-array name="preference_card_title_color_subject_disabled">
+        <item>白色</item>
+        <item>黑色</item>
+        <item>主题色Primary</item>
+        <item>主题色Accent</item>
+    </string-array>
+    <string-array name="preference_timetable_preset">
+        <item>默认</item>
+        <item>科目色</item>
+        <item>主题色-淡</item>
+        <item>科目色-淡</item>
+    </string-array>
+    <string name="timetable_start_time">起始显示时间</string>
+    <string name="draw_bg_dashed_lines">绘制背景时间虚线</string>
+    <string name="upload_done">上传完成</string>
+    <string name="upload_failed">上传失败</string>
+    <string name="tab_search_user">用户</string>
+    <string name="follow">关注</string>
+    <string name="followed">已关注</string>
+    <string name="unfollow">取关</string>
+    <string name="unfollowed">已取关</string>
+    <string name="my_fans">我的粉丝</string>
+    <string name="my_following">我的关注</string>
+    <string name="people_following">TA的关注</string>
+    <string name="people_fans">他的粉丝</string>
+    <string name="no_image_fetched">没有获取到图片</string>
+    <string name="no_image_selected">没有选择数据</string>
+    <string name="label_activity_create_post">发布帖子</string>
+    <string name="compressing_pic">正在压缩第%d张图片</string>
+    <string name="compress_done">图片压缩完成</string>
+    <string name="compress_failed">图片压缩失败</string>
+    <string name="post_fail">发布失败！</string>
+    <string name="uploading_pic">正在上传图片</string>
+    <string name="uploading_progress">正在上传第%1$d/%2$d个文件:%3$d%%</string>
+    <string name="uploade_done">上传完成</string>
+    <string name="post_success">发布成功！</string>
+    <string name="reply_post">回复帖子</string>
+    <string name="reply_to_comment">回复给</string>
+    <string name="please_input">请输入内容</string>
+    <string name="comment_added">已添加评论</string>
+    <string name="not_log_in">未登录</string>
+    <string name="log_in_first">请先登录</string>
+    <string name="eas_login_prompt">请先登录教务系统</string>
+    <string name="eas_account_not_logged_in_title">未登录教务</string>
+    <string name="eas_account_not_logged_in_subtitle">点击进行教务登录</string>
+    <string name="identity_hidden_title">已登录</string>
+    <string name="identity_hide_title">隐藏身份信息</string>
+    <string name="identity_hide_subtitle">抽屉和更多页只显示已登录与校区</string>
+    <string name="reply_to">回复给</string>
+    <string name="set_topic">设置话题</string>
+    <string name="more_topics">更多话题</string>
+    <string name="label_activity_one_topic">话题详情</string>
+    <string name="pick_topic">选择话题</string>
+    <string name="delete_start">开始删除</string>
+    <string name="delete_file_start">开始删除文件</string>
+    <string name="sure_to_delete_post">确定删除该帖子吗？</string>
+    <string name="no_comment">还没有评论~</string>
+    <string name="all_comment">所有评论回复</string>
+    <string name="users_liked">点赞用户</string>
+    <string name="no_more">没有更多内容</string>
+    <string name="usercenter_info_grade">入学年份</string>
+    <string name="usercenter_info_profile">主页权限</string>
+    <string name="notif_grade_updated">设置年级成功！</string>
+    <string name="notif_grade_update_failed">设置年级失败</string>
+    <string name="notif_policy_updated">更改成功</string>
+    <string name="notif_policy_update_failed">更改失败</string>
+    <string name="privacy_hint">个人心情统计、真实姓名将会根据设置向其他用户展示。但学院信息都是公开的。</string>
+    <string name="label_activity_message_box">所有消息</string>
+    <string name="follow_failed">关注失败！</string>
+    <string name="unfollow_failed">取关失败！</string>
+    <string name="users_all_post_label">%s的所有动态</string>
+    <string name="my_post">我的发帖</string>
+    <string name="my_message">我的消息</string>
+    <string name="community_name">θ社区</string>
+    <string name="explore_friends">发现</string>
+    <string name="school_mate">同学院用户</string>
+    <string name="its_post">TA的发帖</string>
+    <string name="verify_id_first">请先进入个人中心完成学号验证！</string>
+    <string name="label_activity_user_center">个人中心</string>
+    <string name="changing">正在更改</string>
+    <string name="avatar_changed_success">更换头像成功</string>
+    <string name="avatar_changed_failed">更换头像失败</string>
+    <string name="download_image">下载图片</string>
+    <string name="save_done">已保存至相册</string>
+
+
+    <string name="privacy_policy" translatable="false">
+<![CDATA[
+<h3>隐私政策</h3>
+<p>更新日期：2026年9月21日</p>
+<p>本隐私政策适用于 HITA（以下简称"本应用"），由哈尔滨工业大学学生独立开发。我们重视您的隐私，以下说明我们如何处理您的信息。</p>
+
+<h4>一、我们收集哪些信息</h4>
+<p><b>1. 您主动提供的信息：</b><br/>
+• 教务系统登录凭证（仅用于课表与成绩查询，存储在您的设备本地）<br/>
+• 课表、课程、考试等数据（来自教务系统，缓存于本地；打开应用时会自动刷新）</p>
+<p><b>2. 自动收集的信息：</b><br/>
+• 应用运行日志（用于问题排查，仅存储在您的设备本地）<br/>
+• 匿名使用统计（功能使用情况与运行状态，不含账号、课表、成绩、对话等个人内容，可在应用侧边栏的"使用统计"中随时关闭）</p>
+<p><b>3. 我们不会收集：</b><br/>
+• 您的精确地理位置<br/>
+• 通讯录、短信、通话记录<br/>
+• 相册、摄像头、麦克风数据<br/>
+• 设备标识符（如 IMEI、Android ID）</p>
+
+<h4>二、信息如何存储</h4>
+<p>课表、成绩、登录凭证等个人数据均存储在您的设备本地（SQLite 数据库 / SharedPreferences），我们不会将您的个人信息上传至任何第三方服务器。课表刷新时保留的版本快照与变更记录同样仅存储于本地。仅在您开启"使用统计"时，匿名统计数据会发送至我们的统计服务用于改进应用，其中不含任何个人内容。</p>
+
+<h4>三、信息如何使用</h4>
+<p>• 展示课表、成绩、考试安排等功能<br/>
+• 打开应用时自动刷新课表，并与本地缓存逐门合并；课表源出现课程缺失或课次减少时保留本地版本<br/>
+• 提供课程资料查阅服务（来源：HOA 校内开源组织，hoa.moe）<br/>
+• 在您明确操作时，将课表数据同步至小部件</p>
+
+<h4>四、AI 助手的数据处理</h4>
+<p>1. 使用 AI 助手时，你发送的消息、对话历史与工具返回内容会直接发送至第三方大模型服务商完成推理：DeepSeek（api.deepseek.com，文本对话）与智谱 GLM（open.bigmodel.cn，图片/视频理解）。本应用不代理、不留存这些内容。<br/>
+2. 当你通过 AI 助手查询课表、考试、空教室等本地数据时，相关数据会作为工具结果发送给 DeepSeek 以生成回答。请不要在 AI 助手中输入你不愿发送给第三方的敏感信息。<br/>
+3. 附件处理：PDF/Office/TXT 文档在您的设备本地解析为文本（有字数截断）后发送给 DeepSeek；图片与视频原样发送给智谱 GLM 进行多模态理解。<br/>
+4. 对话记录仅存储在你的设备本地，可随时删除，我们无法查看。<br/>
+5. 课程搜索、教师搜索、知识库查询、网页搜索、网页爬取等工具请求会发送至我们的服务端（api.hita.limpu.cn），其中包含你提问中的关键词或网址；提交评价会将你撰写的评价内容公开发布至课程资料仓库。<br/>
+6. 你可以在 AI 设置中填写自定义 API Key，Key 仅加密保存在本机，仅用于向对应服务商发起请求。<br/>
+7. 使用 AI 助手会产生匿名使用统计（对话次数、耗时、token 用量，不含对话内容），可在侧边栏"使用统计"开关关闭。</p>
+
+<h4>五、信息的共享与披露</h4>
+<p>我们不会将您的个人信息出售、出租或以其他方式提供给任何第三方，法律法规要求除外。您使用 AI 助手时主动发送的消息与附件内容，将按上节说明发送至第三方大模型服务商进行处理。</p>
+
+<h4>六、数据安全</h4>
+<p>• 教务系统登录信息通过 HTTPS 加密传输<br/>
+• 本地数据采用应用沙箱隔离存储<br/>
+• 卸载应用后，所有本地数据将被清除</p>
+
+<h4>七、您的权利</h4>
+<p>• 您可随时在应用内清除登录信息<br/>
+• 您可通过卸载应用彻底删除所有本地数据</p>
+
+<h4>八、未成年人保护</h4>
+<p>本应用主要面向在校大学生群体。若您是未满 18 周岁的未成年人，请在监护人指导下阅读本政策并使用本应用。</p>
+
+<h4>九、政策更新</h4>
+<p>我们可能适时修订本政策，更新后的政策将在应用内以弹窗或公告方式通知您。</p>
+
+<h4>十、联系我们</h4>
+<p>如有任何隐私相关问题，请通过以下方式联系：<br/>
+• 邮箱：2720649216@qq.com<br/>
+• 邮箱：2916118707@qq.com<br/>
+• 邮箱：859635282@qq.com<br/>
+• 项目地址：github.com/HIT-A/HITA_Android</p>
+]]>
+    </string>
+    <!--用户协议-->
+    <string name="user_agreement" translatable="false">
+<![CDATA[
+<h3>用户协议</h3>
+<p>更新日期：2026年9月21日</p>
+<p>欢迎使用 HITA（以下简称"本应用"）。在使用前，请仔细阅读以下协议条款。使用本应用即表示您同意遵守本协议。</p>
+
+<h4>一、服务说明</h4>
+<p>1. 本应用是由哈尔滨工业大学学生开发的非官方校园辅助工具，与学校官方无关联。<br/>
+2. 本应用提供课程表查询与管理、成绩查询、考试安排、空教室查询、课程资料查阅、AI 助手问答、选课助手、实用网址等功能。<br/>
+3. 课程资料来源：HOA（校内民间开源组织），官网：hoa.moe。</p>
+
+<h4>二、用户账户</h4>
+<p>1. 部分功能需要登录教务系统账户后方可使用。<br/>
+2. 您的登录凭证仅存储于您的设备本地，用于向教务系统发起请求。<br/>
+3. 您应妥善保管账户信息，因账户保管不善造成的损失由您自行承担。</p>
+
+<h4>三、使用规范</h4>
+<p>您在使用本应用时，不得：<br/>
+• 利用本应用从事违反法律法规或校规校纪的活动<br/>
+• 通过技术手段恶意访问或攻击教务系统<br/>
+• 将本应用的数据或功能用于商业用途<br/>
+• 逆向工程、反编译或反汇编本应用</p>
+
+<h4>四、免责声明</h4>
+<p>1. 本应用提供的数据来自教务系统，我们不对数据的准确性、完整性或时效性做出保证。<br/>
+2. 因教务系统维护、升级或其他不可抗力导致的服务中断，我们不承担责任。<br/>
+3. 您使用本应用所产生的任何直接或间接损失，我们不承担赔偿责任。<br/>
+4. 课表刷新时，应用会将课表源与本地缓存逐门合并；当课表源出现课程缺失或课次减少时，应用将保留本地版本并提示你确认，你可以在课表变更详情中选择采用课表源或继续保留。</p>
+
+<h4>五、知识产权</h4>
+<p>本应用的界面设计、代码实现、图标等素材受知识产权法保护。课程资料版权归原作者所有。</p>
+
+<h4>六、协议变更</h4>
+<p>我们可能适时修订本协议，更新后的协议将在应用内通知您。继续使用本应用视为同意修订后的协议。</p>
+
+<h4>七、联系我们</h4>
+<p>如有任何问题，请通过以下方式联系：<br/>
+• 邮箱：2720649216@qq.com<br/>
+• 邮箱：2916118707@qq.com<br/>
+• 邮箱：859635282@qq.com<br/>
+• 项目地址：github.com/HIT-A/HITA_Android</p>
+]]>
+    </string>
+    <string name="name_user_agreement">用户协议</string>
+    <string name="name_privacy_agreement">隐私政策</string>
+    <string name="name_ua_and_pp">用户协议与隐私政策</string>
+    <string name="i_have_read">朕已阅</string>
+    <string name="agree_and_login">同意协议并登录</string>
+    <string name="agree">同意</string>
+    <string name="refuse">拒绝</string>
+    <string name="agree_and_signup">同意协议并注册</string>
+    <string name="post_detail">帖子详情</string>
+    <string name="reply">回复</string>
+    <string name="send">发送</string>
+    <string name="create_comment">发表评论回复</string>
+    <string name="verify_stuid_hint">认证学号将会同步真实姓名、学院名称、学号信息到助手账号，请阅读隐私政策后再确认是否进行操作</string>
+    <string name="latest">最新</string>
+    <string name="hottest">近期热门</string>
+    <string name="tabs_theta_bulletin">通知公告</string>
+    <string name="no_topic_permission">没用在该话题发表的权限</string>
+    <string name="contact">联系</string>
+    <string name="label_activity_ddl_manager">Deadline管理</string>
+    <string name="right_today">今日进行</string>
+    <string name="name_week">星期</string>
+    <string name="name_day">天</string>
+    <string name="name_hour">小时</string>
+    <string name="name_minute">分钟</string>
+    <string name="name_day_short">天</string>
+    <string name="name_hour_short">时</string>
+    <string name="name_minute_short">分</string>
+    <string name="name_week_short">周</string>
+    <string name="total_wholeday_event">共%d件全天事件</string>
+    <string name="ddl_passed">已结束</string>
+    <string name="ddl_todo">现有DDL</string>
+    <string name="ddl_passed_tag">已结束DDL</string>
+    <string name="number_of_items_selected">已选择%d项</string>
+    <string name="no_ddl_add_some">没有DDL，添加一些吧</string>
+    <string name="less_than"><![CDATA[<]]></string>
+    <string name="label_activity_exam_countdown">考试倒计时</string>
+    <string name="exam_todo">即将到来</string>
+    <string name="exam_passed">其他</string>
+    <string name="exam_passed_tag">已结束</string>
+    <string name="no_exam_add_some">没有考试哦，可以导入或手动添加</string>
+    <string name="operation_failed">操作失败！</string>
+    <string name="task_finished_name">已完成</string>
+    <string name="tdb_yesterday">前天</string>
+    <string name="guid_7p">主页下滑可以展开事件面板</string>
+    <string name="guid_7s">待办事项 DDL管理</string>
+    <string name="date_format_2_simplified">第%d周EEE</string>
+    <string name="date_format_2_wk_followed">第%1$d周（%2$s）EEEE</string>
+    <string name="date_format_2_simplified_wk_followed">第%1$d周（%2$s）EEE</string>
+    <string name="date_format_2_wk_replaced">%sEEEE</string>
+    <string name="date_format_2_simplified_wk_replaced">%sEEE</string>
+    <string name="date_format_4">YY年M月d日</string>
+    <string name="unknown_department">未知部门</string>
+    <string name="no_info">无信息</string>
+    <string name="yes">是</string>
+    <string name="no">否</string>
+    <string name="counted_in_GPA" translatable="false">考试课</string>
+    <string name="not_counted_in_GPA" translatable="false">考查课</string>
+    <string name="brackets_content">（%s）</string>
+    <string name="name_this_week">这周</string>
+    <string name="name_next_week">下周</string>
+    <string name="name_last_week">上周</string>
+    <string name="ade_title_edit">编辑%s</string>
+    <string name="edit_event_done">已保存</string>
+    <string name="jw_tabs_xxjd" translatable="false">学习进度</string>
+    <string name="bx_progress_number" translatable="false">完成%d/%d门</string>
+    <string name="bx_progress_credit" translatable="false">已修%.1f/%.1f学分</string>
+    <string name="jw_xxjd_xflb_progress_txt" translatable="false">%.1f/%.1f</string>
+    <string name="set_start_date_plz">请设置开始日期！</string>
+    <string name="options">选项</string>
+    <string name="import_subject_detail" translatable="false">导入科目详情</string>
+    <string name="will_cover_local_info" translatable="false">将覆盖掉本地信息</string>
+    <string name="help_build_teacher_database" translatable="false">帮助完善教师信息</string>
+    <string name="turn_on_if_teacher_info_lack" translatable="false">教师信息不全可开启</string>
+    <string name="start_date_of_curriculum" translatable="false">课表开始时间</string>
+    <string name="adjust_if_not_correct" translatable="false">若与学校通知时间有差异请手动调整</string>
+    <string name="importTimetable" translatable="false">导入</string>
+    <string name="fetch_start_date_failed" translatable="false">获取学期开始日期失败</string>
+    <string name="input_username_and_pswd_plz" translatable="false">请输入用户名和密码！</string>
+    <string name="less_than_a_day">明日进行</string>
+    <string name="adt_set_ddl_date">设置DDL日期</string>
+    <string name="adt_set_time_date">设置DDL日期时间</string>
+    <string name="ddl_wholeday">全天DDL</string>
+    <string name="no_ddl">无截止日期</string>
+    <string name="task_unfinished_name">未完成</string>
+    <string name="task_detail">待办详情</string>
+    <string name="ddl_of_task">待办截止日期</string>
+    <string name="delete_ddl_also">同时删除截止事件</string>
+    <string name="edit_task">编辑待办</string>
+    <string name="belong_to_task">所属待办事项</string>
+    <string name="set_task_for_ddl">为DDL设置待办</string>
+    <string name="passed_ddl">已超出ddl</string>
+    <string name="task_done">已完成</string>
+    <string name="task_not_done">待办</string>
+    <string name="timeline_hint">新的待办与DDL模块上线啦，下拉此页试试</string>
+    <string name="subject_teacher">任课教师</string>
+    <string name="jw_tabs_grcj_cjxq" translatable="false">成绩详情</string>
+    <string name="kjs_jxl">教学楼</string>
+    <string name="jw_tabs_kjs">空教室查询</string>
+    <string name="number_schedule">第%d节课</string>
+    <string name="before_first_class">第一节课前</string>
+    <string name="after_last_class">最后一节课结束</string>
+    <string name="class_number_what">第%d节课</string>
+    <string name="class_after_number_what">第%d节课结束</string>
+    <string name="current">当前</string>
+    <string name="expand">展开</string>
+    <string name="state_expanded">已展开</string>
+    <string name="state_collapsed">已收起</string>
+    <string name="pick_query_week">选择查询周次</string>
+    <string name="pick_jxl">选择教学楼</string>
+    <string name="jz_xnxq">截止学期</string>
+    <string name="number_of_class">第%d节课</string>
+    <string name="pick_time_period">选择时间段</string>
+    <string name="title_timeline">今日</string>
+    <string name="title_timetable">时间表</string>
+    <string name="week_title">第%d周</string>
+    <string name="timetable_pick_week">选择周次</string>
+    <string name="external_link_unsupported">不支持的外部链接</string>
+    <string name="external_link_copied">已复制链接</string>
+    <string name="no_timetable">无课表</string>
+    <string name="holiday">假期</string>
+    <string name="timetable_conflict_card_title">课程冲突</string>
+    <string name="timetable_conflict_card_subtitle">共%1$d门，点击查看</string>
+    <string name="timetable_conflict_sheet_title">%1$s - %2$s 课程冲突</string>
+    <string name="timetable_more_courses_hint">还有更多课程</string>
+    <!-- 课表刷新变更提示 -->
+    <string name="timetable_change_pill_updated">课表已更新 · %1$d 处调整</string>
+    <string name="timetable_change_pill_pending">课表源待确认 · %1$d 项</string>
+    <string name="timetable_change_dialog_title">课表变更</string>
+    <string name="timetable_change_section_confirm">待采纳的改动（%1$d）</string>
+    <string name="timetable_change_section_updated">已更新（%1$d）</string>
+    <string name="timetable_change_section_added">新增（%1$d）</string>
+    <string name="timetable_change_section_kept">已保留（%1$d）</string>
+    <string name="timetable_change_section_decisions">待确认（%1$d）</string>
+    <string name="timetable_change_remember_ignore">记住此次忽略</string>
+    <string name="timetable_change_apply_selected">采纳勾选的改动</string>
+    <string name="timetable_change_added_course">新增课程</string>
+    <string name="timetable_change_time_adjusted">上课时间调整</string>
+    <string name="timetable_change_place_adjusted">上课地点调整</string>
+    <string name="timetable_change_teacher_adjusted">任课教师调整</string>
+    <string name="timetable_change_lessons_delta">课次 %1$+d</string>
+    <string name="timetable_change_renamed_from">原名：%1$s</string>
+    <string name="timetable_change_slot_added">新增课次</string>
+    <string name="timetable_change_slot_removed">减少课次</string>
+    <string name="timetable_change_field_time">上课时间</string>
+    <string name="timetable_change_field_weeks">上课周次</string>
+    <string name="timetable_change_field_place">上课地点</string>
+    <string name="timetable_change_field_teacher">任课教师</string>
+    <string name="timetable_change_field_change">%1$s：%2$s → %3$s</string>
+    <string name="timetable_change_kept_missing">课表源未返回，已保留</string>
+    <string name="timetable_change_kept_reduced_counts">课表源课次减少（本地 %1$d → 源 %2$d），已保留</string>
+    <string name="timetable_change_decision_missing">已从课表源消失 %1$d 天，是否真实取消？</string>
+    <string name="timetable_change_decision_reduced">课表源课次减少（本地 %1$d → 源 %2$d），是否采纳？</string>
+    <string name="timetable_change_action_adopt">采用课表源</string>
+    <string name="timetable_change_action_keep">继续保留</string>
+    <string name="timetable_change_batch_title">课表源数据异常</string>
+    <string name="timetable_change_batch_message">本次课表源与当前课表差异过大（当前 %1$d 门 / 课表源 %2$d 门，仅匹配 %3$d 门），已保留当前课表。</string>
+    <string name="timetable_change_batch_adopt">采用课表源数据</string>
+    <string name="timetable_change_batch_keep">保留当前课表</string>
+    <string name="timetable_change_empty">暂无变更记录</string>
+    <string name="timetable_change_close">关闭</string>
+    <string name="timetable_change_period_single">第%1$d节</string>
+    <string name="timetable_change_period_range">第%1$d-%2$d节</string>
+    <string name="timetable_change_weeks_bracket">（第%1$s周）</string>
+    <string name="timetable_change_weeks_plain">第%1$s周</string>
+    <string name="timetable_change_value_none">（无）</string>
+    <string name="timetable_change_field_lessons">课次</string>
+    <!-- 公告中心 -->
+    <string name="notice_local_group_title">用户群</string>
+    <string name="notice_local_group_body">用户群号：1093659013\n\n新版本与测试版会首先在用户群发布，欢迎加入，反馈问题与建议。</string>
+    <string name="notice_optional_tabs_title">底部功能设置</string>
+    <string name="notice_optional_tabs_body">待办默认显示，资讯和助手默认收起。可前往「更多」→「设置」→「底部功能」分别开关。</string>
+    <string name="more_features_title">底部功能</string>
+    <string name="more_features_group_tabs">底部导航</string>
+    <string name="more_features_homework_hint">关闭后隐藏底栏待办入口和今日页待办卡片</string>
+    <string name="more_features_info_hint">开启后，登录教务才显示资讯页</string>
+    <string name="more_features_agent_hint">开启后显示助手页</string>
+    <string name="more_features_subtitle_separator">、</string>
+    <string name="notice_copy_group">复制群号：%1$s</string>
+    <string name="notice_group_copied">已复制群号</string>
+    <string name="notices_title">公告</string>
+    <string name="notice_popup_title">新公告</string>
+    <string name="notice_popup_ack">知道了</string>
+    <string name="notices_empty">暂无公告</string>
+    <string name="timetable_import_force_replace_title">全量导入课表？</string>
+    <string name="timetable_import_force_replace_message">将按课表源全量替换当前课表，打开应用时自动刷新保留的课程也会被覆盖（之后可在“课表版本记录”中恢复）。</string>
+    <string name="event_duration_text">%1$s-%2$s</string>
+    <string name="title_subjects">科目</string>
+    <string name="title_teachers">教师</string>
+    <string name="male">男</string>
+    <string name="female">女</string>
+    <string name="sign_up_failed">注册失败</string>
+    <string name="user_already_exists">用户名已被占用！</string>
+    <string name="sign_up_success">注册成功</string>
+    <string name="invalid_username">用户名为3位以上字母与数字</string>
+    <string name="invalid_password">密码至少为8位</string>
+    <string name="user_agreement_hint">我已阅读并同意《用户协议》和《隐私政策》</string>
+    <string name="user_agreement_required">请先同意用户协议和隐私政策</string>
+    <string name="inconsistent_password">前后密码不一致！</string>
+    <string name="empty_nickname">起个有意思的昵称吧！</string>
+    <string name="fail">失败</string>
+    <string name="logout">退出登录</string>
+    <string name="exit">退出</string>
+    <string name="avatar">头像</string>
+    <string name="signature">个人简介</string>
+    <string name="my_profile_title">个人信息</string>
+    <string name="set_nickname">设置昵称</string>
+    <string name="avatar_change_success">更换成功</string>
+    <string name="username2">账号</string>
+    <string name="gender">性别</string>
+    <string name="choose_gender">选择性别</string>
+    <string name="choose_color">选择颜色</string>
+    <string name="online">在线</string>
+    <string name="offline">离线</string>
+    <string name="choose_signature">我想说</string>
+    <string name="label_user_profile">用户信息</string>
+    <string name="label_basic_profile">基本资料</string>
+    <string name="prompt_nickname">显示名称</string>
+    <string name="other_gender">其他性别</string>
+    <string name="start_date_format">开始于</string>
+    <string name="timetable_structure_label">课表结构</string>
+    <string name="timetable_name">课表名称</string>
+    <string name="default_timetable_name">默认课表</string>
+    <string name="default_timetable_group_name">组合课表</string>
+    <string name="timetable_group_member_count">共%d份课表</string>
+    <string name="timetable_rename">重命名</string>
+    <string name="timetable_rename_invalid">名称不能为空且不超过 40 字</string>
+    <string name="timetable_group_remove_member">移出组合</string>
+    <string name="timetable_group_dissolve">解散组合</string>
+    <string name="timetable_group_dissolve_hint">解散后组内课表将全部变为独立课表，课表数据保留。</string>
+    <string name="timetable_group_delete_member_hint">将删除课表「%s」及其中的全部课程，且不可恢复。</string>
+    <string name="action_delete">删除</string>
+    <string name="timetable_manager_select">选择</string>
+    <string name="timetable_add_entry">添加课表</string>
+    <string name="timetable_add_import_eas_hint">登录教务系统导入</string>
+    <string name="timetable_add_import_ics_hint">从 ICS 日历文件导入</string>
+    <string name="import_ics_timetable">导入 ICS 课表</string>
+    <string name="timetable_add_import_token">课表口令导入</string>
+    <string name="timetable_add_import_token_hint">粘贴好友分享的课表口令</string>
+    <string name="timetable_add_blank">新建空白课表</string>
+    <string name="timetable_add_blank_hint">从零开始手动添加课程</string>
+    <string name="timetable_grouped_into">新课表已加入「%s」同屏显示</string>
+    <string name="import_target_title">导入为</string>
+    <string name="import_target_mine">导入为我的课表</string>
+    <string name="import_target_friend">导入为好友课表</string>
+    <string name="import_target_mine_hint">我的课表——进入主课表，可编辑、参与提醒</string>
+    <string name="import_target_friend_hint">好友课表——只读查看，不影响我的课表与提醒</string>
+    <string name="import_target_busy_block">忙闲课表没有课程详情，只能导入为好友课表</string>
+    <string name="import_scope_title">同屏显示</string>
+    <string name="import_scope_hint">课表「%s」导入完成。是否与现有课表同屏显示？</string>
+    <string name="import_scope_separate">分开显示（独立课表）</string>
+    <string name="import_scope_join_title">同屏显示到：</string>
+    <string name="import_scope_group_item">%s（组合课表）</string>
+    <string name="import_scope_with_item">与「%s」同屏</string>
+    <string name="token_import_preview_meta">%1$s · %2$s ~ %3$s</string>
+    <string name="token_import_preview_full">共 %1$d 门课程、%2$d 次安排</string>
+    <string name="token_import_preview_busy">忙闲课表 · %d 段占用</string>
+    <string name="ics_import_friend_saved">已保存到好友课表</string>
+    <string name="ics_import_friend_unchanged">该课表已导入过，内容无变化</string>
+    <string name="ics_import_friend_changed">内容已变化，请再次确认导入</string>
+    <string name="timetable_import_failed">课表导入失败，请检查文件或口令后重试</string>
+    <string name="load_failed">加载失败</string>
+    <string name="percentage">%d%%</string>
+    <string name="title_navigation">更多</string>
+    <string name="title_timetable_manager">课表管理</string>
+    <string name="timetable_count_format">共%d个课表</string>
+    <string name="pick_quety_term">选择查询学期</string>
+    <string name="score_start_term">起始学期</string>
+    <string name="score_end_term">终止学期</string>
+    <string name="score_pick_start_term">选择起始学期</string>
+    <string name="score_pick_end_term">选择终止学期</string>
+    <string name="pick_test_type">成绩类型</string>
+    <string name="test_type_all">全部成绩</string>
+    <string name="test_type_normal">正考</string>
+    <string name="test_type_resit">补考</string>
+    <string name="test_type_retake">重修</string>
+    <string name="test_type_final">期末成绩</string>
+    <string name="test_type_midterm">期中成绩</string>
+    <string name="pick_query_building">选择查询教学楼</string>
+    <string name="empty_classroom_format">%s 空闲情况</string>
+    <string name="empty_classroom_count">共 %1$d 间教室</string>
+    <string name="empty_classroom_cached_count">缓存中有 %1$d 间教室</string>
+    <string name="fade_enabled">启用背景渐变</string>
+    <string name="title_activity_profile">个人资料</string>
+    <string name="edit_my_profile">编辑资料</string>
+    <string name="button_sync">导出</string>
+    <string name="timetable_export_title">导出课表</string>
+    <string name="timetable_export_empty">暂无可导出的课表</string>
+    <string name="timetable_export_hint">课表口令一份课表一个；ICS 一份课表一个文件。</string>
+    <string name="timetable_export_format_token">课表口令</string>
+    <string name="timetable_export_format_ics">ICS 文件</string>
+    <string name="timetable_export_select_all">全选</string>
+    <string name="timetable_export_tokens_title">课表口令已生成</string>
+    <string name="timetable_export_share_all">全部分享</string>
+    <string name="timetable_export_failed">导出失败，请重试</string>
+    <string name="timetable_export_ics_done">已导出 ICS 文件</string>
+    <string name="friend_compare_action">对比</string>
+    <string name="export">导出</string>
+    <string name="prompt_import">从教务系统上导入学期课表</string>
+    <string name="prompt_empty_classroom">查询校区教室空闲情况</string>
+    <string name="fans_num">粉丝: %d</string>
+    <string name="follow_num">关注: %d</string>
+    <string name="fans">粉丝</string>
+    <string name="following">关注</string>
+    <string name="users_following">%s的关注</string>
+    <string name="users_starred">%s的收藏</string>
+    <string name="users_fans">%s的粉丝</string>
+    <string name="users_posts">%s的发帖</string>
+    <string name="logout_hint">确定退出？</string>
+    <string name="starred_article">收藏帖子</string>
+    <string name="tab_search_article">帖子</string>
+    <string name="success">成功</string>
+    <string name="benbu_start_date_calibration_hint">本部课表默认按该学期第二个周一推断开学日期。若与学校通知不一致，请先左右按周调整或点日期卡片精确修改，再导入。</string>
+    <string name="benbu_start_date_prev_week">上一周</string>
+    <string name="benbu_start_date_next_week">下一周</string>
+    <string name="benbu_start_date_confirm_title">确认本部开学日期</string>
+    <string name="benbu_start_date_confirm_message">系统已为本部课表给出默认开学日期，请确认是否正确。导入会按该日期所在周的周一作为第1周开始日期；若不正确，可先左右调整或点日期卡片修改。</string>
+    <string name="benbu_start_date_confirm_positive">日期正确</string>
+    <string name="hita_website">官方网站</string>
+    <string name="ade_pick_timetable">选择课表</string>
+    <string name="ade_pick_weeks">设置周数</string>
+    <string name="appwidget_text">EXAMPLE</string>
+    <string name="add_widget">Add widget</string>
+    <string name="app_widget_description">This is an app widget description</string>
+    <string name="loading">加载中</string>
+    <string name="widget_loading">组件加载中...</string>
+    <string name="add_timetable_first">清先添加一个课表</string>
+    <string name="belonging_timetable">所属课表</string>
+    <string name="events_incoming">将要进行</string>
+    <string name="lecture_title">讲座信息</string>
+    <string name="agent_chat_title">智能课表助手</string>
+    <string name="agent_chat_ready">就绪 — 输入消息开始对话</string>
+    <string name="agent_chat_hint">输入消息…</string>
+    <string name="agent_welcome_message">你好，我是 HITA 助手。可以问我课表相关的问题，比如“明天有什么课”“第三周周五的课”“下一节课在哪”“军事理论什么时候上”。\n在右上角设置中填写 DeepSeek 或智谱的 API Key 后，还能回答更开放的校园问题。</string>
+    <string-array name="agent_welcome_suggestions">
+        <item>今天有什么课</item>
+        <item>明天的课</item>
+        <item>下一节课是什么</item>
+        <item>现在第几周</item>
+        <item>本周课表</item>
+        <item>最近的考试</item>
+    </string-array>
+    <string name="agent_chat_processing">处理中…</string>
+    <string name="agent_chat_done">完成</string>
+    <string name="agent_chat_failed">失败</string>
+    <string name="title_agent">助手</string>
+    <string name="title_blog">资讯</string>
+    <string name="blog_empty">暂无资讯</string>
+    <string name="blog_load_failed">资讯同步失败，下拉或点重试</string>
+    <string name="blog_retry">重试</string>
+    <string name="agent_chat_no_timetable">未选择课表</string>
+    <string name="agent_chat_attach">附件</string>
+    <string name="download_started">已开始下载</string>
+    <string name="download_already_in_progress">正在下载中，请查看下载窗口</string>
+    <string name="download_failed">下载启动失败，请稍后重试</string>
+    <string name="update_download_progress_title">下载更新 %s</string>
+    <string name="update_download_progress_waiting">正在准备下载...</string>
+    <string name="update_download_progress_percent">正在下载：%d%%</string>
+    <string name="update_download_progress_done">下载完成，正在打开安装器...</string>
+    <string name="install_starting">下载完成，正在唤起安装…</string>
+    <string name="install_success">安装成功</string>
+    <string name="install_unknown_source_required">请允许 HITA 安装未知应用，之后重新下载安装</string>
+    <string name="install_apk_unreadable">下载完成，但找不到安装包，请在通知栏手动安装</string>
+    <string name="install_failed_manual">自动安装失败，请在通知栏点击安装包手动安装</string>
+    <!-- 应用内更新：下载前授权引导 -->
+    <string name="update_permission_title">需要安装权限</string>
+    <string name="update_permission_message">系统要求先允许「安装未知应用」才能完成更新。点击「去授权」打开设置，为 HITA 开启后返回应用会自动继续下载。</string>
+    <string name="update_permission_go_settings">去授权</string>
+    <string name="update_permission_still_denied">尚未允许安装未知应用，本次下载未继续；可再次点击下载重新授权</string>
+    <string name="update_permission_open_failed">无法打开设置页，请手动到系统设置中允许 HITA 安装未知应用</string>
+    <!-- 应用内更新：下载失败与重试 -->
+    <string name="update_failed_title">下载失败</string>
+    <string name="update_failed_message">%1$s\n\n可以点「重试」重新下载，或到浏览器手动下载安装包。</string>
+    <string name="update_failed_retry">重试</string>
+    <string name="update_failed_open_browser">浏览器下载</string>
+    <string name="update_failed_reason_file_exists">安装包写入失败（文件已存在或被占用），请重试</string>
+    <string name="update_failed_reason_no_space">存储空间不足，请清理后重试</string>
+    <string name="update_failed_reason_network">网络连接异常或超时，请检查网络后重试</string>
+    <string name="update_failed_reason_unknown">未知错误（错误码 %d）</string>
+    <!-- 应用内更新：后台安装通知 -->
+    <string name="update_notification_channel">应用更新</string>
+    <string name="update_notification_channel_desc">新版本下载完成或需要授权时提醒</string>
+    <string name="update_notification_ready_title">新版本已下载</string>
+    <string name="update_notification_ready_text">HITA %s 已下载完成，点击安装</string>
+    <string name="update_notification_version_fallback">新版本</string>
+    <string name="update_notification_permission_title">需要允许安装未知应用</string>
+    <string name="update_notification_permission_text">点击前往设置，为 HITA 开启「安装未知应用」后即可安装</string>
+    <string name="timetable_projection_read_only">该课程由选课预览生成，请在选课管理中调整或隐藏预览</string>
+    <string name="live_course_title">实时课程</string>
+    <string name="live_course_subtitle">上课前10分钟显示课程状态</string>
+    <string name="live_course_active_badge">已开启 · 状态栏实时展示</string>
+    <string name="live_course_system_permission">系统实时活动权限</string>
+    <string name="live_course_system_permission_subtitle">管理系统对实时课程的展示方式</string>
+    <string name="live_course_strong_reminder">强提醒模式</string>
+    <string name="live_course_strong_reminder_subtitle">前台守护，每分钟检查一次课程状态</string>
+    <string name="live_course_strong_reminder_active">已开启 · 设备会显示守护通知</string>
+    <string name="live_course_strong_reminder_enabled">强提醒模式已开启</string>
+    <string name="live_course_strong_reminder_disabled">强提醒模式已关闭</string>
+    <string name="live_course_guard_channel_name">实时课程守护</string>
+    <string name="live_course_guard_channel_description">强提醒模式运行时显示的守护状态</string>
+    <string name="live_course_guard_notification_title">实时课程强提醒守护中</string>
+    <string name="live_course_guard_notification_text">每分钟检查课程状态</string>
+    <string name="live_course_notification_permission_required">需要通知权限才能显示实时课程</string>
+    <string name="live_course_exact_alarm_permission_required">请允许 HITA 使用“闹钟和提醒”，否则课程状态可能被系统延迟更新</string>
+    <string name="live_course_enabled">实时课程已开启（上课前10分钟显示）</string>
+    <string name="live_course_disabled">实时课程已关闭</string>
+    <string name="live_course_channel_name">实时课程</string>
+    <string name="live_course_channel_description">显示即将开始和正在进行的课程</string>
+    <string name="live_course_pre_class_minutes">%d 分钟后上课</string>
+    <string name="live_course_pre_class_imminent">即将上课</string>
+    <string name="live_course_remaining_minutes">还有 %d 分钟下课</string>
+    <string name="live_course_end_imminent">即将下课</string>
+    <string name="live_course_in_class">上课中</string>
+    <string name="subject_batch_edit_all">修改全部课时</string>
+    <string name="subject_batch_delete_all">删除全部课时</string>
+    <string name="subject_batch_edit_selected">修改</string>
+    <string name="subject_batch_edit_title_all">修改全部课时</string>
+    <string name="subject_batch_edit_title_selected">修改已选课时</string>
+    <string name="subject_batch_edit_title_this">修改本节课</string>
+    <string name="subject_batch_edit_title_slot">修改该时段全部周次</string>
+    <string name="subject_batch_keep_hint">留空则保持原值</string>
+    <string name="subject_batch_change_time">同时修改星期与节次</string>
+    <string name="subject_batch_slot_label_range">%1$s · 第%2$d-%3$d节 · %4$d次</string>
+    <string name="subject_batch_slot_label_single">%1$s · 第%2$d节 · %3$d次</string>
+    <string name="subject_batch_weekday">星期</string>
+    <string name="subject_batch_period_start">开始节次</string>
+    <string name="subject_batch_period_end">结束节次</string>
+    <string name="subject_batch_apply">应用</string>
+    <string name="subject_batch_time_invalid">结束节次不能早于开始节次</string>
+    <string name="subject_batch_updated">已更新 %d 次课时</string>
+    <string name="subject_batch_no_classes">没有可修改的课时</string>
+    <string name="subject_batch_delete_all_message">将删除本门课的全部 %d 次课时，且无法恢复。确定吗？</string>
+    <string name="subject_batch_delete_selected_message">将删除已选的 %d 次课时，且无法恢复。确定吗？</string>
+    <string name="subject_batch_delete_this_message">将删除本节课，且无法恢复。确定吗？</string>
+    <string name="subject_batch_delete_slot_message">将删除该时段全部 %d 次课时，且无法恢复。确定吗？</string>
+    <string name="subject_batch_week_missing">有课时不在本学期周次内，已跳过时间修改</string>
+    <string name="subject_batch_scope_title">选择作用范围</string>
+    <string name="subject_batch_scope_this">仅本节</string>
+    <string name="subject_batch_scope_slot">该时段全部周次</string>
+    <string name="subject_batch_scope_all">这门课全部课时</string>
+    <string name="blog_tab_blog">博客</string>
+    <string name="blog_tab_notice">校园通知</string>
+    <string name="campus_notice_empty">暂无校园通知</string>
+    <string name="campus_notice_reader_title">校园通知</string>
+    <string name="campus_notice_reader_back">返回资讯</string>
+    <string name="article_reload">阅读页面已中断，点击重新加载</string>
+    <string name="blog_article_missing">本地没有这篇文章的正文，请打开原文阅读</string>
+    <string name="campus_notice_reader_unavailable">暂时无法读取正文，你可以重试或查看原文</string>
+    <string name="campus_notice_reader_open_original">浏览器打开原文</string>
+    <string name="campus_notice_link_failed">无法打开此链接</string>
+    <string name="campus_notice_file_saved">附件已保存</string>
+    <string name="campus_notice_file_failed">附件未能保存，请检查网络和保存位置后重试</string>
+    <string name="campus_notice_need_login">信息门户需要网页登录后才能同步通知</string>
+    <string name="campus_notice_need_campus_net">校园通知加载失败，请检查网络后重试</string>
+    <string name="campus_notice_load_failed">校园通知同步失败，下拉或点重试</string>
+    <string name="campus_notice_login">登录信息门户</string>
+    <string name="campus_notice_multifactor_hint">统一身份认证要求多因子验证，请输入短信或哈工大 APP 收到的验证码完成登录</string>
+    <string name="timetable_share_action">分享课表</string>
+    <string name="timetable_share_back">返回</string>
+    <string name="timetable_share_select">选择个人课表</string>
+    <string name="timetable_share_no_timetable">暂无个人课表，请先创建或导入课表。</string>
+    <string name="timetable_share_default_nickname">好友</string>
+    <string name="timetable_share_counts">%1$d 门课程 · %2$d 项安排</string>
+    <string name="timetable_share_busy_counts">%1$d 段占用时间</string>
+    <string name="timetable_share_empty_schedule">此课表暂无课程安排，不能生成分享口令。</string>
+    <string name="timetable_share_nickname">分享昵称</string>
+    <string name="timetable_share_nickname_hint">请输入 1–40 个字符，不能全为空白。</string>
+    <string name="timetable_share_full">完整模式</string>
+    <string name="timetable_share_busy">忙闲模式</string>
+    <string name="timetable_share_busy_hint">完整模式包含课程名和地点；忙闲模式仅分享占用时间，不包含课程名、地点或原课表名。</string>
+    <string name="timetable_share_generate">生成分享口令</string>
+    <string name="timetable_share_retry">重试读取课表</string>
+    <string name="timetable_share_generating">正在生成…</string>
+    <string name="timetable_share_token_title">课表分享口令</string>
+    <string name="timetable_share_copy">复制</string>
+    <string name="timetable_share_copied">分享口令已复制</string>
+    <string name="timetable_share_system">系统分享</string>
+    <string name="timetable_share_close">关闭</string>
+    <string name="timetable_share_error_no_token">未找到课表分享口令。</string>
+    <string name="timetable_share_error_multiple">存在多个分享口令，请只保留一个。</string>
+    <string name="timetable_share_error_version">暂不支持此分享口令版本。</string>
+    <string name="timetable_share_error_too_long">课表或口令过长，请减少课程安排后重试。</string>
+    <string name="timetable_share_error_corrupt">课表分享数据已损坏。</string>
+    <string name="timetable_share_error_decompressed">分享数据超出大小限制。</string>
+    <string name="timetable_share_error_fields">课表数据不符合分享要求，请检查日期、作息及课程安排。</string>
+    <string name="timetable_share_error_io">读取或生成课表失败，请重试。</string>
+    <string name="friend_timetable_back">返回</string>
+    <string name="friend_timetable_deleted">好友课表已删除</string>
+    <string name="friend_timetable_corrupt">本地课表数据损坏，请重新导入</string>
+    <string name="friend_timetable_load_failed">课表加载失败，请重新打开</string>
+    <string name="friend_timetable_busy">忙碌</string>
+    <string name="friend_timetable_week_title">%1$s · 第%2$d周</string>
+    <string name="friend_timetable_previous_week">上一周</string>
+    <string name="friend_timetable_next_week">下一周</string>
+    <string name="friend_timetable_empty_week">本周没有安排</string>
+    <string name="friend_timetable_interval">%1$s 至 %2$s（北京时间）</string>
+    <string name="friend_timetable_close">关闭</string>
+    <string name="friend_timetable_title">好友课表</string>
+    <string name="friend_import_title">导入好友课表</string>
+    <string name="friend_import_input">粘贴完整分享消息或课表口令</string>
+    <string name="friend_import_parse">解析并预览</string>
+    <string name="friend_import_full">完整课程</string>
+    <string name="friend_import_busy">仅忙闲</string>
+    <string name="friend_import_new">保存为新的好友课表</string>
+    <string name="friend_import_same">已导入相同内容，可直接打开</string>
+    <string name="friend_import_update_notice">确认更新将替换本地课表快照，并保留本地备注。口令无法判断新旧，请确认内容。</string>
+    <string name="friend_import_existing_remark">现有备注：%1$s</string>
+    <string name="friend_import_save">保存课表</string>
+    <string name="friend_import_open">已导入，打开课表</string>
+    <string name="friend_import_update">确认更新课表</string>
+    <string name="friend_import_changed">本地条目已发生变化，请检查新的预览并再次确认。</string>
+    <string name="friend_list_empty">还没有好友课表。收到分享消息后，可粘贴导入。</string>
+    <string name="friend_list_load_failed">好友列表读取失败，请重试。</string>
+    <string name="friend_list_updated">更新时间：%1$s（北京时间）</string>
+    <string name="friend_remark_title">修改备注</string>
+    <string name="friend_remark_hint">本地备注</string>
+    <string name="friend_remark_limit">最多40个字符；清空后恢复显示昵称。</string>
+    <string name="friend_remark_save">保存备注</string>
+    <string name="friend_delete_title">删除好友课表</string>
+    <string name="friend_delete_notice">确认删除“%1$s”？仅删除这份好友课表，个人课表不受影响。</string>
+    <string name="friend_management_failed">操作失败，请重试。</string>
+    <string name="comparison_invalid_range">请选择有效课表，并设置开始早于结束的同日范围</string>
+    <string name="comparison_missing_source">所选课表或好友已不存在，已停止对比</string>
+    <string name="comparison_read_error">课表读取失败，请重试或更换对象</string>
+    <string name="comparison_incompatible_periods">节次结构不同，无法对照</string>
+    <string name="comparison_no_complete_period">范围内没有完整节次，请调整范围</string>
+    <string name="comparison_no_common_validity">当前周不在双方共同有效期内</string>
+    <string name="timetable_social_title">分享与好友</string>
+    <string name="timetable_social_share">分享课表 / 生成口令</string>
+    <string name="timetable_social_import">导入口令</string>
+    <string name="comparison_config_title">课表对比</string>
+    <string name="comparison_personal">我的课表</string>
+    <string name="comparison_friend">好友课表</string>
+    <string name="comparison_manage_personal">创建或管理个人课表</string>
+    <string name="comparison_view_friends">独立查看或管理好友课表</string>
+    <string name="comparison_invalid_structure">课表作息无效或无法读取，不能开启对比</string>
+    <string name="comparison_own_structure">我的作息：%1$s</string>
+    <string name="comparison_friend_structure">好友作息：%1$s</string>
+    <string name="comparison_show_free">显示空闲时段</string>
+    <string name="comparison_show_conflicts">显示忙碌时段</string>
+    <string name="comparison_select_object">请选择</string>
+    <string name="timetable_settings_action">课表设置</string>
+    <string name="comparison_display_settings">课表显示设置</string>
+    <string name="comparison_active_title">正在对比：%1$s × %2$s</string>
+    <string name="comparison_active_many">正在对比：%1$d 份我的课表 × %2$d 位好友</string>
+    <string name="comparison_multi_hint">可多选课表。选中后取消勾选的课程不参与对比，默认全部参与。节次结构不同的课表不能一起对照。</string>
+    <string name="comparison_incompatible_short">节次结构不同，无法加入</string>
+    <string name="comparison_pick_personal_first">先选择一份我的课表</string>
+    <string name="comparison_busy_no_course_filter">忙闲课表没有课程详情，占用时段全部参与</string>
+    <string name="comparison_friend_named">好友 · %1$s</string>
+    <string name="comparison_loading">正在读取并计算本周课表…</string>
+    <string name="comparison_adjust">调整</string>
+    <string name="comparison_common_no_class">共同空闲仅表示共同无课时间，不包含考试和个人安排。</string>
+    <string name="comparison_expand">展开</string>
+    <string name="comparison_collapse">收起</string>
+    <string name="comparison_range_display">对比时间范围：%1$s – %2$s</string>
+    <string name="comparison_free_short">空闲</string>
+    <string name="comparison_conflict_short">忙碌</string>
+    <string name="comparison_free_block">空闲</string>
+    <string name="comparison_conflict_block">忙碌</string>
+    <string name="comparison_course_filter">课程筛选</string>
+    <string name="comparison_course_filter_all">全部课程参与</string>
+    <string name="comparison_course_filter_excluded">已排除 %1$d 门</string>
+    <string name="comparison_back_this_week">回到本周</string>
+    <string name="comparison_range_included">范围内纳入 %1$d 节</string>
+    <string name="comparison_range_reset">重置</string>
+    <string name="comparison_pick_hint">选择我的课表与好友课表开始对比</string>
+    <string name="comparison_unknown">有效期外，未判定</string>
+    <string name="comparison_own_details">我的课程（实际时间）</string>
+    <string name="comparison_friend_details">好友课程 / 占用</string>
+    <string name="comparison_no_class_in_slot">该节无课程</string>
+    <string name="comparison_busy_label">占用（仅忙闲分享）</string>
+    <string name="comparison_actual_course">%1$s · %2$s %3$s</string>
+    <string name="comparison_close_details">关闭</string>
+    <string name="exam_import_target">选择考试导入课表</string>
+    <string name="exam_import_no_timetable">请先创建或导入一张课表，再导入考试</string>
+    <string name="exam_import_target_missing">所选课表已不存在，请重新选择</string>
+    <string name="exam_import_failed">考试导入失败，请重新选择课表后重试</string>
+    <string name="exam_import_already_in_target">该考试已在所选课表中</string>
+    <string name="exam_import_target_success">已导入到课表：%1$s</string>
+    <string name="exam_import_single_progress">正在导入...</string>
+    <string name="exam_import_invalid_time">考试时间格式解析失败</string>
+    <string name="exam_import_failure_detail">导入失败: %1$s</string>
+    <string name="timeline_empty_events">今天暂无课程或日程安排</string>
+    <string name="timeline_expand_hint">展开今日概览</string>
+    <string name="timeline_collapse_hint">收起今日概览</string>
+    <string name="outside_selected_term">非所选学期</string>
+    <string name="exam_term_load_failed">暂时无法获取可用学期，请点击刷新重试</string>
+    <string name="chat_save_failed">对话保存失败，请重试</string>
+    <string name="chat_restore_failed">对话加载失败，请重试</string>
+    <string name="chat_attachment_empty">无法打开文件，请重试</string>
+    <string name="chat_attachment_too_large">文件过大！\n限制：%1$d MB\n\n建议：\n- 图片/视频请压缩到10MB以下\n- 文档请控制在20MB以下</string>
+    <string name="chat_attachment_unsupported">不支持的文件类型：%1$s\n\n支持的格式：\n- 文档：PDF、Word、Excel、PowerPoint（本地解析）\n- 图片：JPG、PNG、GIF、WebP、BMP\n- 视频：MP4、MOV、AVI、MKV、WebM</string>
+    <string name="chat_attachment_expanded_limit">文档展开后的内容过大，无法处理。请拆分文档后重试。</string>
+    <string name="chat_attachment_read_failed">附件处理失败：%1$s</string>
+    <string name="chat_attachment_memory">内存不足，请尝试更小的文件</string>
+    <string name="chat_attachment_parse_failed">附件解析失败：%1$s\n\n建议：请复制文件内容粘贴到对话框中</string>
+    <string name="chat_attachment_pdf_error">错误：%1$s\n\n建议：截图上传或复制PDF中的文本</string>
+    <string name="chat_attachment_docx_error">错误：%1$s\n\n建议：复制文档中的文本粘贴到聊天框</string>
+    <string name="chat_attachment_document_error">错误：%1$s</string>
+    <string name="chat_attachment_pdf_memory">内存不足，请尝试更小的PDF文件</string>
+    <string name="chat_attachment_document_memory">内存不足，请尝试更小的文件</string>
+    <string name="chat_attachment_media_memory">文件过大，无法处理。\n\n建议：\n1. 图片请压缩后重新上传（建议小于5MB）\n2. 视频请剪辑后重新上传（建议小于10MB）\n3. 或使用截图功能</string>
+    <string name="homework_add">添加待办</string>
+    <string name="homework_actions">添加待办或管理外部服务</string>
+    <string name="homework_external_services">外部服务</string>
+    <string name="homework_no_due_date">不设截止日期</string>
+    <string name="homework_content">待办内容（最多 200 字）</string>
+    <string name="homework_save">保存</string>
+    <string name="homework_cancel">取消</string>
+    <string name="homework_empty">暂无待办</string>
+    <string name="homework_storage_error">待办读取或保存失败，请重试。</string>
+    <string name="homework_retry">重试</string>
+    <string name="homework_collapse">收起</string>
+    <string name="homework_show_all">展开全部（%1$d 项）</string>
+    <string name="title_homework">待办</string>
+    <string name="homework_today">今天</string>
+    <string name="homework_edit">编辑</string>
+    <string name="homework_planned_date">截止日期：%1$s</string>
+    <string name="homework_delete">删除待办</string>
+    <string name="homework_delete_message">确定删除这项待办吗？删除后无法恢复。</string>
+    <string name="homework_marked_done">已标记完成</string>
+    <string name="homework_restored">已恢复为待完成</string>
+    <string name="homework_undo">撤销</string>
+    <string name="homework_toggle_failed">未能更新完成状态，请重试</string>
+    <string name="homework_empty_hint">点右上角「＋」添加待办或登录外部服务。</string>
+    <string name="homework_character_count">%1$d / %2$d</string>
+    <string name="homework_tomorrow">明天</string>
+    <string name="homework_discard_title">放弃未保存的修改？</string>
+    <string name="homework_discard_message">关闭后，本次编辑的内容不会保存。</string>
+    <string name="homework_discard">放弃修改</string>
+    <string name="homework_keep_editing">继续编辑</string>
+    <string name="homework_deadline">截止：%1$s</string>
+    <string name="homework_deadline_time">截止时间：%1$s</string>
+    <string name="homework_no_deadline">未设置截止日期</string>
+    <string name="homework_subject">课程：%1$s</string>
+    <string name="homework_submission_method">提交方式：%1$s</string>
+    <string name="homework_submission_detail">提交说明：%1$s</string>
+    <string name="homework_submission_format">提交格式：%1$s</string>
+    <string name="homework_submission_online">线上提交</string>
+    <string name="homework_submission_paper">纸质提交</string>
+    <string name="homework_submission_email">邮件提交</string>
+    <string name="homework_format_document">文档</string>
+    <string name="homework_format_pdf">PDF</string>
+    <string name="homework_format_handwritten">手写</string>
+    <string name="homework_format_presentation">演示文稿</string>
+    <string name="homework_undated_section">未安排日期</string>
+    <string name="homework_completed_section">已完成（%1$d 项）</string>
+    <string name="homework_imported_source">来源：%1$s</string>
+    <string name="homework_imported_deadline">截止：%1$s（北京时间）</string>
+    <string name="homework_platform_login">登录 %1$s</string>
+    <string name="homework_platform_relogin">重新登录 %1$s</string>
+    <string name="homework_platform_refresh">刷新 %1$s</string>
+    <string name="homework_platform_disconnect">退出 %1$s</string>
+    <string name="homework_platform_sign_in">登录</string>
+    <string name="todo_platform_username">账号（学号或工号）</string>
+    <string name="todo_platform_remember_password">在此设备保存账号密码，下次自动登录</string>
+    <string name="todo_platform_forget_password">忘记本机保存的账号密码</string>
+    <string name="todo_platform_credential_error">无法保存或清除设备上的账号密码</string>
+    <string name="todo_platform_restart_login">重新打开登录页</string>
+    <string name="todo_platform_loading">正在连接 %1$s…</string>
+    <string name="todo_platform_synced">%1$s 已同步，当前有 %2$d 项待办</string>
+    <string name="todo_platform_empty">%1$s 已同步，暂无待完成的作业</string>
+    <string name="grader_open_web">使用学校网页登录</string>
+    <string name="grader_form_changed">登录页面已变化，请在学校网页继续。</string>
+    <string name="grader_title">Grader</string>
+    <string name="grader_login_title">登录 Grader</string>
+    <string name="grader_login_error">Grader 登录验证失败，请重试或重新完成统一认证。</string>
+    <string name="grader_authentication_error">Grader 会话已过期，请重新登录；本地完成状态仍保留。</string>
+    <string name="grader_network_error">暂时无法读取 Grader，请稍后重试；已保存的任务和完成状态仍保留。</string>
+    <string name="grader_storage_error">Grader 数据读取或保存失败，请重试。</string>
+    <string name="grader_response_error">无法识别 Grader 返回的数据，未覆盖已保存的任务。</string>
+    <string name="grader_submit_action">提交</string>
+    <string name="grader_submit_success">提交成功</string>
+    <string name="grader_submit_resubmit_action">重新提交</string>
+    <string name="grader_submit_loading">正在载入作业要求…</string>
+    <string name="grader_submit_description">作业说明</string>
+    <string name="grader_submit_no_description">（无说明）</string>
+    <string name="grader_submit_formats">允许格式：%1$s</string>
+    <string name="grader_submit_formats_any">允许格式：不限</string>
+    <string name="grader_submit_max_size">大小上限：%1$s</string>
+    <string name="grader_submit_max_size_unknown">大小上限：以服务端为准</string>
+    <string name="grader_submit_closed">该作业已关闭提交</string>
+    <string name="grader_submit_pick">选择文件</string>
+    <string name="grader_submit_no_file">尚未选择文件</string>
+    <string name="grader_submit_file_meta">%1$s（%2$s）</string>
+    <string name="grader_submit_error_read">无法读取所选文件。</string>
+    <string name="grader_submit_too_large">文件超过作业大小上限。</string>
+    <string name="grader_submit_bad_extension">该作业只接受这些格式：%1$s</string>
+    <string name="grader_submit_error_auth">Grader 会话已过期，请重新登录。</string>
+    <string name="grader_submit_error_network">网络异常，提交未完成，请重试。</string>
+    <string name="grader_submit_error_invalid">服务端返回了无法识别的数据，请重试。</string>
+    <string name="grader_submit_error_session_changed">Grader 账号或登录会话已变更，请返回作业列表后重新打开。</string>
+    <string name="grader_submit_error_unconfirmed">提交结果待确认。请先到 Grader 查看提交记录，不要直接重试。</string>
+    <string name="grader_submit_error_detail">无法读取此作业的要求，请返回作业列表刷新后再试。</string>
+    <string name="grader_submit_error_storage">本地状态保存失败，请重试。</string>
+    <string name="grader_submit_error_busy">已有一次提交在进行中。</string>
+    <string name="grader_submit_error_storage_unreachable">校外无法直连作业存储，请连接校园网或打开 aTrust 客户端后重试。</string>
+    <string name="grader_submit_rejected">作业要求已变化，提交被拒绝，请重新选择文件。</string>
+    <string name="geniusta_title">GeniusTA</string>
+    <string name="geniusta_username">GeniusTA 账号（学号或工号）</string>
+    <string name="geniusta_password">GeniusTA 密码</string>
+    <string name="geniusta_authentication_error">GeniusTA 登录失败或会话已过期，请重新登录。</string>
+    <string name="geniusta_network_error">暂时无法读取 GeniusTA，请稍后重试。</string>
+    <string name="geniusta_identity_error">GeniusTA 账号校验未通过，请重新登录。</string>
+    <string name="geniusta_network_login">无法连接 GeniusTA 登录服务，请检查网络后重试。</string>
+    <string name="geniusta_network_identity">暂时无法核验 GeniusTA 账号，请检查网络后重试。</string>
+    <string name="geniusta_network_courses">GeniusTA 课程列表读取失败，请稍后重试。</string>
+    <string name="geniusta_network_assignments">GeniusTA 作业列表读取失败，请稍后重试。</string>
+    <string name="geniusta_invalid_login">无法识别 GeniusTA 登录响应，请稍后重试。</string>
+    <string name="geniusta_invalid_identity">无法识别 GeniusTA 账号信息，请稍后重试。</string>
+    <string name="geniusta_invalid_courses">无法识别 GeniusTA 课程列表，已保留本地记录。</string>
+    <string name="geniusta_invalid_assignments">无法识别 GeniusTA 作业列表，已保留本地记录。</string>
+    <string name="geniusta_course_access_error">已登录 GeniusTA，暂时无法访问课程。请确认课程权限后重试。</string>
+    <string name="geniusta_partial_error">GeniusTA 部分课程未能更新，已保留可用的待办。请稍后重试。</string>
+    <string name="geniusta_storage_error">GeniusTA 数据读取或保存失败，请重试。</string>
+    <string name="geniusta_response_error">无法识别 GeniusTA 返回的数据，已保留本地记录。</string>
+    <string name="eas_student_type_undergraduate">本科生</string>
+    <string name="eas_student_type_graduate">研究生</string>
+    <string name="graduate_catalog_source_candidates">可选任务</string>
+    <string name="graduate_catalog_candidates_hint">研究生选课任务 · 只读浏览，可加入本地选课预览</string>
+    <string name="graduate_catalog_school_hint">研究生全校课表 · 只读浏览，可按校区筛选</string>
+    <string name="graduate_catalog_all_categories">全部类别</string>
+    <string name="graduate_catalog_read_only_hint">远端选课提交、培养方案与成绩明细尚未接入研究生；本页仅提供只读浏览、本地选课预览与跟课。</string>
+    <string name="graduate_catalog_remote_submission_unsupported">研究生暂不支持远端选课提交；此处仅提供只读课表与本地选课预览</string>
+    <string name="graduate_catalog_entry_title">研究生课程浏览</string>
+    <string name="graduate_catalog_entry_subtitle">研究生全校课表 · 选课预览（只读）</string>
+    <string name="benbu_mfa_trust_device_hint">若选择“记住／信任设备”后反复返回认证页，请在 HITAPP 中选择“仅本次登录”后继续。</string>
+    <string name="extension_section_title">扩展</string>
+    <string name="reminder_settings_title">课程提醒规则</string>
+    <string name="reminder_settings_back">返回</string>
+    <string name="reminder_settings_save">保存</string>
+    <string name="reminder_settings_start_title">上课前提醒</string>
+    <string name="reminder_settings_start_subtitle">在上课前指定的分钟数发出通知</string>
+    <string name="reminder_settings_end_title">下课前提醒</string>
+    <string name="reminder_settings_end_subtitle">在下课前指定的分钟数发出通知</string>
+    <string name="reminder_settings_at_start">上课时</string>
+    <string name="reminder_settings_at_end">下课时</string>
+    <string name="reminder_settings_minutes_before">课前 %1$d 分钟</string>
+    <string name="reminder_settings_minutes_before_end">下课前 %1$d 分钟</string>
+    <string name="reminder_settings_note">课程通知与考试提醒相互独立；修改后会在下一次课表检查时生效。</string>
+    <string name="extension_campus_card_title">校园卡</string>
+    <string name="extension_campus_card_subtitle">余额 · 消费统计 · 流水</string>
+    <string name="extension_silent_pod_title">静音仓预约</string>
+    <string name="extension_silent_pod_subtitle">空间 · 时段 · 我的预约</string>
+    <string name="extension_library_title">大学城图书馆</string>
+    <string name="extension_library_subtitle">在馆人数 · 空间占用</string>
+    <string name="extension_lab_center_title">实验中心</string>
+    <string name="extension_lab_center_subtitle">本学期实验课场次</string>
+    <string name="campus_service_session_title">需要登录门户</string>
+    <string name="campus_card_session_required">校园卡数据来自深圳信息门户（dxcdp.hitsz.edu.cn），需要单独完成统一身份认证登录后才会显示。登录在下方页面完成后会自动返回本页。</string>
+    <string name="campus_card_login_action">去登录</string>
+    <string name="campus_card_loading">正在读取校园卡余额与流水…</string>
+    <string name="campus_card_refresh">刷新</string>
+    <string name="campus_card_retry">重试</string>
+    <string name="campus_card_back">返回</string>
+    <string name="campus_card_failed_title">读取失败</string>
+    <string name="campus_card_error_unknown">读取校园卡数据时发生未知错误。</string>
+    <string name="campus_card_balance_label">卡内余额（元）</string>
+    <string name="campus_card_status_value">卡状态：%1$s</string>
+    <string name="campus_card_processed_at_value">入账时间：%1$s</string>
+    <string name="campus_card_spending_unavailable">消费汇总暂时无法读取；余额与流水不受影响。</string>
+    <string name="campus_card_spending_yesterday">昨日</string>
+    <string name="campus_card_spending_week">本周</string>
+    <string name="campus_card_spending_month">本月</string>
+    <string name="campus_card_transactions_title">最近消费流水</string>
+    <string name="campus_card_transactions_empty">暂无消费流水。</string>
+    <string name="campus_card_transactions_failed">更新失败，请稍后重试。</string>
+    <string name="campus_card_transactions_total">共 %1$d 条记录</string>
+    <string name="campus_card_login_title">登录统一身份认证</string>
+    <string name="campus_card_login_hint">在下方页面完成统一身份认证登录，成功后会自动返回。</string>
+    <string name="campus_card_login_cancel">取消</string>
+    <string name="campus_card_login_confirm">我已完成登录</string>
+    <string name="campus_card_login_failed">页面加载失败，请检查网络或改用校园网后重试。</string>
+    <string name="campus_card_login_incomplete">尚未检测到门户登录态，请先在上方页面完成登录。</string>
+    <string name="silent_pod_session_required">静音仓预约需要大学城图书馆门户会话（pima.space-reservation-fg.sid）。请先登录后再查看空间与预约记录。</string>
+    <string name="silent_pod_loading">正在读取空间与预约…</string>
+    <string name="silent_pod_refresh">刷新</string>
+    <string name="silent_pod_retry">重试</string>
+    <string name="silent_pod_go_login">去登录</string>
+    <string name="silent_pod_error_title">读取失败</string>
+    <string name="silent_pod_error_gateway">大学城图书馆网关暂时无法连接（502），请稍后重试。</string>
+    <string name="silent_pod_error_timeout">请求超时，请检查网络后重试。</string>
+    <string name="silent_pod_error_network">网络连接失败，请检查网络后重试。</string>
+    <string name="silent_pod_error_server">服务暂时无法完成请求，请稍后核对结果。</string>
+    <string name="silent_pod_error_api">接口返回错误：%1$s</string>
+    <string name="silent_pod_error_parse">接口响应格式无法识别，请稍后重试。</string>
+    <string name="silent_pod_reserve_action">预约</string>
+    <string name="silent_pod_reserve_title">预约 %1$s</string>
+    <string name="silent_pod_reserve_start">开始时间</string>
+    <string name="silent_pod_reserve_end">结束时间</string>
+    <string name="silent_pod_reserve_summary">已选 %1$s–%2$s（%3$d 分钟）</string>
+    <string name="silent_pod_team_need">同行成员（需选 %1$d–%2$d 名）</string>
+    <string name="silent_pod_team_empty">还没有保存过同行成员，点「管理成员」添加。</string>
+    <string name="silent_pod_team_manage">管理成员</string>
+    <string name="silent_pod_team_required">请先选择 %1$d–%2$d 名同行成员</string>
+    <string name="silent_pod_team_add_title">同行成员</string>
+    <string name="silent_pod_team_name">姓名</string>
+    <string name="silent_pod_team_card">学号 / 读者证号</string>
+    <string name="silent_pod_team_add">添加</string>
+    <string name="silent_pod_team_delete">删除</string>
+    <string name="silent_pod_contact_not_found">该读者不存在或不可使用，无法添加。</string>
+    <string name="silent_pod_contact_name_mismatch">证号对应的是「%1$s」，与填写的姓名不一致，请确认。</string>
+    <string name="silent_pod_contact_exists">该成员已经添加过了。</string>
+    <string name="silent_pod_contact_busy">不能添加自己为同行成员，或系统正忙。</string>
+    <string name="silent_pod_contact_removed">已删除该同行成员。</string>
+    <string name="silent_pod_reserve_phone">手机号</string>
+    <string name="silent_pod_reserve_phone_hint">用于到馆核验，填写 11 位手机号</string>
+    <string name="silent_pod_reserve_confirm">提交预约</string>
+    <string name="silent_pod_cancel_confirm">确定取消「%1$s」的预约？</string>
+    <string name="silent_pod_reserved">预约已提交</string>
+    <string name="silent_pod_cancelled">预约已取消</string>
+    <string name="silent_pod_error_auth">登录已失效，请重新登录</string>
+    <string name="silent_pod_cancel_action">取消预约</string>
+    <string name="silent_pod_error_unknown">读取静音仓数据时发生未知错误。</string>
+    <string name="silent_pod_write_unconfirmed">提交结果未确认。已保留这次操作，请先在「我的预约」核对，不要重复提交。</string>
+    <string name="silent_pod_write_confirmed">远端已有这条记录，已按已提交处理。</string>
+    <string name="silent_pod_write_absent">远端没有这条记录，可以重新提交。</string>
+    <string name="silent_pod_write_verify">核对结果</string>
+    <string name="silent_pod_spaces_of_date">%1$s 的空间</string>
+    <string name="silent_pod_empty_spaces">当天没有可预约的静音仓。</string>
+    <string name="silent_pod_my_reservations">我的预约</string>
+    <string name="silent_pod_empty_reservations">暂无预约记录。</string>
+    <string name="silent_pod_category_quad_locked">4人静音仓（含门禁）</string>
+    <string name="silent_pod_category_quad">4人静音仓</string>
+    <string name="silent_pod_category_single">单人静音仓</string>
+    <string name="silent_pod_group_count">%1$d 间</string>
+    <string name="silent_pod_reservation_count">%1$d 条</string>
+    <string name="silent_pod_cancel_reason_label">取消原因</string>
+    <string name="silent_pod_cancel_reason_hint">请填写取消原因（必填，最多 200 字）</string>
+    <string name="silent_pod_access_control">需门禁</string>
+    <string name="silent_pod_capacity">限 %1$d 人</string>
+    <string name="silent_pod_duration_range">可约 %1$d–%2$d 分钟</string>
+    <string name="silent_pod_no_slot">当日无可约时段</string>
+    <string name="silent_pod_slots">可约时段：%1$s</string>
+    <string name="silent_pod_reservation_time">%1$s %2$s–%3$s</string>
+    <string name="silent_pod_cancel_reason">取消原因：%1$s</string>
+    <string name="silent_pod_need_sign">需签到</string>
+    <string name="silent_pod_login_title">登录大学城图书馆</string>
+    <string name="silent_pod_login_hint">请在页面中完成图书馆登录，成功后自动返回。注：校园卡号即“33+学号”</string>
+    <string name="silent_pod_login_cancel">取消</string>
+    <string name="silent_pod_login_confirm">我已完成登录</string>
+    <string name="silent_pod_login_error">页面加载失败，请检查网络或改用校园网后重试。</string>
+    <string name="library_sign_in_required">在馆人数来自大学城图书馆智慧墙。当前请求被图书馆门户拦成登录页，请先在门户完成登录，返回后会自动重取。</string>
+    <string name="library_failed_title">读取失败</string>
+    <string name="library_current_in">当前在馆</string>
+    <string name="library_today_in">今日入馆</string>
+    <string name="library_people_unit">人</string>
+    <string name="library_room_section">静音仓占用</string>
+    <string name="library_room_occupied">已用 %1$d 间</string>
+    <string name="library_room_available">可用 %1$d 间</string>
+    <string name="library_room_ratio">占用率 %1$d%%</string>
+    <string name="library_fetched_at">更新于 %1$s · 数据来自图书馆智慧墙</string>
+    <string name="lab_center_sign_in_required">实验中心课表在 lab.hitsz.edu.cn 上，需要先完成该站点登录。登录成功后会返回本页并自动读取本学期实验课。</string>
+    <string name="lab_center_failed_title">读取失败</string>
+    <string name="lab_center_term_unknown">学期未知</string>
+    <string name="lab_center_current_week">当前第 %1$d 教学周</string>
+    <string name="lab_center_week_unknown">课表页未给出当前教学周，暂不计算已上进度</string>
+    <string name="lab_center_progress">已上 %1$d / 共 %2$d 场实验课</string>
+    <string name="lab_center_total_only">本学期共 %1$d 场实验课</string>
+    <string name="lab_center_excludes_hint">已剔除排考记录与纯理论课</string>
+    <string name="lab_center_week_number">第 %1$d 周</string>
+    <string name="lab_center_sections">第 %1$d–%2$d 节</string>
+    <string name="lab_center_empty_title">本学期暂无实验课</string>
+    <string name="lab_center_empty_message">整学期课表里没有实验课场次。若刚开学还未排课，可稍后刷新。</string>
+    <string name="lab_center_login_hint">在下方页面完成实验中心登录，成功后会自动返回。</string>
+    <string name="lab_center_login_error">页面加载失败，请检查网络或改用校园网后重试。</string>
+    <string name="lab_center_back">返回</string>
+    <string name="lab_center_refresh">刷新</string>
+    <string name="lab_center_retry">重试</string>
+    <string name="lab_center_sign_in">去登录</string>
+    <string name="lab_center_stale_sign_in">实验中心登录已失效，正在显示 %1$s 的数据</string>
+    <string name="lab_center_stale_sign_in_no_time">实验中心登录已失效，正在显示上次获取的数据</string>
+    <string name="stale_data_message">刷新失败，正在显示 %1$s 的数据</string>
+    <string name="stale_data_message_no_time">刷新失败，正在显示上次获取的数据</string>
+    <string name="stale_data_retry">重试</string>
+    <string name="library_back">返回</string>
+    <string name="library_refresh">刷新</string>
+    <string name="library_retry">重试</string>
+    <string name="library_sign_in">去登录</string>
+    <string name="campus_service_sign_out_message">退出此服务并清除其本地会话。教务和统一身份认证登录态将保留；下次主动登录时可能使用统一身份认证自动登录。</string>
+    <string name="campus_service_login_incomplete">尚未检测到预约服务登录态，请先完成图书馆登录。</string>
+    <string name="campus_card_spending_loading">正在加载消费汇总…</string>
+    <string name="campus_card_range_month">按月</string>
+    <string name="campus_card_range_all">全部</string>
+    <string name="silent_pod_auth_callback_failed">哈工大统一身份认证当前不可用（认证中心返回 state 校验失败），请改用读者证号/密码登录。</string>
+    <string name="silent_pod_auth_restart">重新加载登录页</string>
+    <string name="silent_pod_slot_expired">所选时段已经开始或已失效，请重新选择。</string>
+    <string name="silent_pod_code_time_invalid">预约时间不被接受（可能已经开始或未到开放时间），请刷新后重选时段。</string>
+    <string name="silent_pod_code_duration">预约时长不符合该空间要求，请重新选择时段。</string>
+    <string name="silent_pod_code_conflict">该时段已被他人预约，请换个时段。</string>
+    <string name="silent_pod_code_no_complete">你今天已有未完结的预约，请先使用或取消后再约。</string>
+    <string name="silent_pod_code_quota">今日该类空间的剩余可约时长不足，请缩短时长或换个空间。</string>
+    <string name="silent_pod_code_people">预约人数与空间要求不匹配：多人静音仓需要同行成员，当前版本暂不支持。</string>
+    <string name="silent_pod_code_space">该空间不存在或当前未开放预约。</string>
+    <string name="silent_pod_code_access">当前账号权限不足，无法预约该空间。</string>
+    <string name="silent_pod_code_blacklist">你在违约停用名单中，暂时无法预约。</string>
+    <string name="campus_card_history_updated">更新于 %1$s</string>
+    <string name="campus_card_previous_page">上一页</string>
+    <string name="campus_card_next_page">下一页</string>
+    <string name="campus_card_history_page">第 %1$d / %2$d 页</string>
+    <string name="campus_card_update">更新</string>
+    <string name="campus_card_initial_guide">首次读取约需 15 秒，其余历史记录将继续加载。</string>
+    <string name="campus_card_sync_progress">正在同步 %1$d / %2$d 条</string>
+    <string name="campus_card_sync_paused">已同步 %1$d / %2$d 条，点击更新继续</string>
+    <string name="campus_card_incremental_sync">正在更新…</string>
+    <string name="campus_card_sync_incomplete">历史同步未完成，请点击更新继续。</string>
+    <string name="campus_card_initial_sync_failed">首次读取失败，请检查网络并点击更新重试。</string>
+    <string name="campus_card_range_year">按年</string>
+    <string name="campus_card_selected_year">%1$d 年</string>
+    <string name="campus_card_selected_month">%1$d 月</string>
+    <string name="campus_card_year_month">%1$d年%2$d月</string>
+    <string name="timetable_history_select_table">选择要查看历史的课表</string>
+    <string name="timetable_deletion_history">删除历史</string>
+    <string name="timetable_history_hint">显示保留记录中的已删除课次，可逐次恢复。较早的记录可能已被清理。</string>
+    <string name="timetable_history_close">关闭</string>
+    <string name="timetable_history_retry">重试</string>
+    <string name="timetable_history_empty">暂无删除记录</string>
+    <string name="timetable_history_unknown_course">未知课程</string>
+    <string name="timetable_history_course_time">课程时间：%1$s</string>
+    <string name="timetable_history_deleted_time">删除时间：%1$s</string>
+    <string name="timetable_history_available">可恢复</string>
+    <string name="timetable_history_restored">已恢复</string>
+    <string name="timetable_history_changed">课程已有后续变化，无法恢复此记录</string>
+    <string name="timetable_history_unavailable">记录已失效</string>
+    <string name="timetable_history_restore">恢复</string>
+    <string name="timetable_history_restoring">恢复中…</string>
+    <string name="timetable_history_restore_success">已恢复课程</string>
+    <string name="timetable_history_restore_failed">恢复失败，记录可能已失效或课程已有变化。请检查后重试。</string>
+    <string name="timetable_history_load_failed">无法加载删除历史</string>
+    <string name="timetable_versions_title">教务版本</string>
+    <string name="timetable_versions_back">返回列表</string>
+    <string name="timetable_versions_scope">仅恢复教务课程；个人日程、隐藏状态、考试和外观设置保留</string>
+    <string name="timetable_versions_retention">保留最近 5 个版本（包含当前版）</string>
+    <string name="timetable_versions_current">当前版本 · v%1$d</string>
+    <string name="timetable_versions_previous">历史版本 · v%1$d</string>
+    <string name="timetable_versions_modified">最后修改：%1$s</string>
+    <string name="timetable_versions_reason_initial">初始版本</string>
+    <string name="timetable_versions_reason_manual">手动修改</string>
+    <string name="timetable_versions_reason_import">导入课程</string>
+    <string name="timetable_versions_reason_source">教务更新</string>
+    <string name="timetable_versions_reason_restore">恢复历史版本</string>
+    <string name="timetable_versions_compare">与当前比较</string>
+    <string name="timetable_versions_direction">历史 v%1$d → 当前 v%2$d</string>
+    <string name="timetable_versions_list">列表</string>
+    <string name="timetable_versions_week">周视图</string>
+    <string name="timetable_versions_restore">恢复此版本</string>
+    <string name="timetable_versions_restore_confirm">恢复这个课表版本？</string>
+    <string name="timetable_versions_restore_impact">恢复后：%1$s。
+仅恢复课程，当前状态将保留为可比较的历史版本。</string>
+    <string name="timetable_versions_failed">操作未完成，课表或账号可能已变化。请重新加载并比较后重试。</string>
+    <string name="timetable_versions_restored">已恢复并生成新版本</string>
+    <string name="timetable_diff_moved_count">调课 %1$d 节</string>
+    <string name="timetable_diff_removed_count">减少 %1$d 节</string>
+    <string name="timetable_diff_added_count">增加 %1$d 节</string>
+    <string name="timetable_diff_details_count">信息变化 %1$d 处</string>
+    <string name="timetable_diff_moved">调课</string>
+    <string name="timetable_diff_removed">− 当前少了</string>
+    <string name="timetable_diff_added">＋ 当前多出</string>
+    <string name="timetable_diff_details">信息调整</string>
+    <string name="timetable_diff_empty">没有差异</string>
+    <string name="timetable_source_changes">发现课表变更：%1$s</string>
+    <string name="timetable_source_before">原安排</string>
+    <string name="timetable_source_after">新安排</string>
+    <string name="timetable_source_heading">%1$s · %2$s</string>
+    <string name="timetable_source_multiple">上课时间及信息调整</string>
+    <string name="timetable_source_cancelled">教务已不再显示这节课</string>
+    <string name="timetable_source_review">这项变更与本地课表有冲突，请核对后再决定。</string>
+    <string name="timetable_source_previous">你曾保留原安排，教务又有调整，请重新确认。</string>
+    <string name="timetable_source_restored">你保留的课次已在教务课表中。请核对其余安排。</string>
+    <string name="timetable_review_total">%1$d 门课程 · %2$d 个课次</string>
+    <string name="timetable_review_accept">全部接受</string>
+    <string name="timetable_review_keep">全部保留</string>
+    <string name="timetable_review_clear">清空选择</string>
+    <string name="timetable_review_regular_accept">接受 %1$d 项</string>
+    <string name="timetable_review_regular_keep">保留 %1$d 项</string>
+    <string name="timetable_review_individual">%1$d 个课次需单独确认，批量操作会跳过。</string>
+    <string name="timetable_review_manual">需单独确认</string>
+    <string name="timetable_review_later">稍后</string>
+    <string name="timetable_review_tally">接受 %1$d · 保留 %2$d · 待确认 %3$d</string>
+    <string name="timetable_review_submit">确认应用 %1$d 项变更</string>
+    <string name="timetable_review_empty">请选择要处理的课次</string>
+    <string name="timetable_review_adopted">已接受 %1$d 项</string>
+    <string name="timetable_review_kept">已保留 %1$d 项</string>
+    <string name="timetable_review_pending">待确认 %1$d 项</string>
+    <string name="timetable_review_action">%1$s，第 %2$d 周，%3$s</string>
+    <string name="timetable_review_decided">%1$d/%2$d 已选</string>
+    <string name="timetable_review_between">%1$s → %2$s</string>
+    <string name="timetable_review_range">第 %1$d–%2$d 周</string>
+    <string name="timetable_review_week">周次</string>
+    <string name="timetable_review_group">%1$s · %2$d 次</string>
+    <string name="timetable_review_expand">逐次选择</string>
+    <string name="timetable_review_hide">收起明细</string>
+    <string name="timetable_review_detail">第 %1$d 周 · %2$s</string>
+    <string name="timetable_source_keep">保留原安排</string>
+    <string name="timetable_source_accept">接受调课</string>
+    <string name="timetable_source_add">添加课次</string>
+    <string name="timetable_source_skip">不添加</string>
+    <string name="timetable_source_remove">移除课次</string>
+    <string name="timetable_versions_source_details">查看教务变更</string>
+    <string name="timetable_versions_legacy">升级前的教务备份（仅教务课程）</string>
+    <string name="timetable_versions_read_only">当前没有教务课表，个人日程不参与版本管理</string>
+    <string name="timetable_versions_recorded">记录时间：%1$s</string>
+    <string name="timetable_versions_configuration_changed">开学日期或作息有变化，恢复时一并还原</string>
+    <string name="teaching_read_only">课程资料由教务维护，单次课可在课次详情中修改。</string>
+    <string name="ade_occurrence_changed">这节课在编辑期间发生了变化，请重新打开课程详情再修改。</string>
+    <string name="teaching_edit_local_hint">此课次的改动仅保存在本机课表。保存后，个人日程将替代原教务课次。</string>
+    <string name="teaching_hide">隐藏</string>
+    <string name="teaching_show">重新显示</string>
+    <string name="teaching_hide_confirm">隐藏所选教务课程？</string>
+    <string name="teaching_hide_hint">仅从课表中隐藏，教务数据不变。可在课表详情的“隐藏的教务课程”中重新显示。</string>
+    <string name="teaching_hidden_title">隐藏的教务课程</string>
+    <string name="teaching_hidden_count">隐藏的教务课程（%1$d）</string>
+    <string name="teaching_hidden_empty">没有隐藏的教务课程</string>
+    <string name="timetable_versions_metadata_changed">课程资料（如名称、学分或课程代码）有变化</string>
+    <string name="today_loading">正在读取…</string>
+    <string name="today_no_target">添加你的第一张课表</string>
+    <string name="today_choose">选择课表</string>
+    <string name="today_import">导入课表</string>
+    <string name="today_read_failed">读取失败</string>
+    <string name="today_retained">本地记录</string>
+    <string name="today_retry">重新读取</string>
+    <string name="today_collapse">收起</string>
+    <string name="today_summary_collapse">收起%1$s</string>
+    <string name="today_summary_expand">展开%1$s</string>
+    <string name="today_empty">今天暂无安排</string>
+    <string name="today_finished_count">已结束 %1$d 项安排</string>
+    <string name="today_source_status">%1$s：%2$s</string>
+    <string name="today_disconnected">未连接</string>
+    <string name="today_ended">已结束</string>
+    <string name="today_active">进行中</string>
+    <string name="today_invalid">时间待确认</string>
+    <string name="today_conflict">时间重叠</string>
+    <string name="today_stale_action">账号或课表已变化，请重新选择</string>
+    <string name="today_homework_title">作业</string>
+    <string name="today_back">返回</string>
+    <string name="today_account">账号与设置</string>
+    <string name="today_exam_urgent">今天还有 %1$d 场考试</string>
+    <string name="today_homework_urgent">今天有 %1$d 项作业待截止</string>
+    <string name="today_periods_unknown">节次未提供</string>
+    <string name="today_periods">第%1$d–%2$d节</string>
+    <string name="today_place_pending">地点待确认</string>
+    <string name="today_exam_card">课表考试</string>
+    <string name="today_exam_none">暂无考试通知</string>
+    <string name="today_exam_time_unknown">时间待确认</string>
+    <string name="today_exam_untitled">未命名考试</string>
+    <string name="today_homework_card">待办</string>
+    <string name="today_homework_none">暂无待办</string>
+    <string name="today_homework_local_short">待办</string>
+    <string name="today_homework_grader_short">Grader</string>
+    <string name="today_exam_card_mixed">课表考试</string>
+    <string name="today_ended_count">已结束 %1$d 项</string>
+    <string name="today_tomorrow_section">明天 · %1$s %2$s</string>
+    <string name="today_month_day">%1$d月%2$d日</string>
+    <string name="today_tomorrow_empty">明天没有课，享受当下！</string>
+    <string name="timetable_export_calendar">写入系统日历</string>
+    <string name="timetable_export_calendar_confirm">将所选课表里的课程和日程写入系统日历，包括名称、地点、教师和时间。重复同步会更新已识别的课次。</string>
+    <string name="timetable_export_calendar_empty">所选课表没有可同步的课次</string>
+    <string name="timetable_export_calendar_denied">未授予日历读写权限</string>
+    <string name="timetable_export_calendar_no_account">没有可写日历，请先在系统日历中添加日历账户</string>
+    <string name="timetable_export_calendar_failed">未能完成日历同步，部分课次可能已写入。可再次同步</string>
+    <string name="timetable_export_calendar_done">日历同步完成，新增 %1$d 条，更新 %2$d 条，跳过 %3$d 条</string>
+
+    <!-- 深圳校区内置 aTrust 通道（ui/atrust）：入口、设置页与认证登录页 -->
+    <string name="atrust_entry_title">深圳校园网通道</string>
+    <string name="atrust_entry_subtitle">校外访问教务与校园服务</string>
+    <string name="atrust_settings_title">深圳校园网通道</string>
+    <string name="atrust_back">返回</string>
+    <string name="atrust_state_disabled">未启用</string>
+    <string name="atrust_state_unsupported">当前设备不支持</string>
+    <string name="atrust_state_disconnected">未连接</string>
+    <string name="atrust_state_connecting">连接中</string>
+    <string name="atrust_state_connected">已连接</string>
+    <string name="atrust_state_online_failed">通道上线失败</string>
+    <string name="atrust_state_description_online_failed">身份认证已通过，但校园网通道未就绪。可重试，或返回教务使用网页登录。</string>
+    <string name="atrust_state_failed">失败</string>
+    <string name="atrust_state_description_disabled">内置通道未启用。打开下方开关后即可在校外使用。</string>
+    <string name="atrust_state_description_unsupported">当前设备或安装包不包含内置通道，将自动使用原有的访问方式。</string>
+    <string name="atrust_state_description_disconnected">尚未连接。连接后在校外访问深圳校区服务会更稳定。</string>
+    <string name="atrust_state_description_connecting">正在与学校统一身份认证完成握手，请稍候。</string>
+    <string name="atrust_state_description_connected">通道已连接，校外访问将走内置通道。</string>
+    <string name="atrust_state_description_failed">最近一次连接失败，可重新认证或检查网络后重试。</string>
+    <string name="atrust_sdk_version_label">SDK 版本</string>
+    <string name="atrust_sdk_version_unknown">不可用</string>
+    <string name="atrust_last_connected_label">最近连接</string>
+    <string name="atrust_last_connected_never">无记录</string>
+    <string name="atrust_action_connect">连接</string>
+    <string name="atrust_action_disconnect">断开</string>
+    <string name="atrust_action_reauth">重新认证</string>
+    <string name="atrust_action_connecting">正在连接…</string>
+    <string name="atrust_settings_connect_hint">连接会先复用已有登录票据；没有可用票据时需要完成一次统一身份认证。断开或关闭开关后会自动回退到原有访问方式。</string>
+    <string name="atrust_switch_title">校外使用内置通道</string>
+    <string name="atrust_switch_subtitle">开启后，校外访问深圳校区服务优先走内置 aTrust 通道；关闭立即断开并回退。</string>
+    <string name="atrust_conflict_title">检测到系统 VPN 或代理</string>
+    <string name="atrust_conflict_message">系统已有 VPN 或 HTTP 代理在运行，可能与内置通道冲突。如连接失败，请先关闭其他 VPN/代理后再试。</string>
+    <string name="atrust_login_title">深圳校园网认证</string>
+    <string name="atrust_login_close">关闭</string>
+    <string name="atrust_login_retry">刷新</string>
+    <string name="atrust_login_connecting">正在连接…</string>
+    <string name="atrust_login_cancel">取消连接</string>
+    <string name="atrust_login_error_load">认证页面加载失败，请检查网络后刷新。</string>
+    <string name="atrust_login_error_ssl">认证页面证书校验失败，已中止加载。</string>
+    <string name="atrust_login_error_no_cookies">没有获取到登录凭据，请在页面重新登录。</string>
+    <string name="atrust_login_error_timeout">认证超时，请重试。</string>
+    <string name="atrust_login_error_failed">通道认证失败，请重试或检查网络。</string>
+    <string name="atrust_login_error_retry">重试</string>
+    <string name="eas_return_to_academic">返回教务</string>
+    <string name="timetable_check_action">刷新课表，检查本学期变更</string>
+    <string name="timetable_check_running">正在检查本学期课表…</string>
+    <string name="timetable_check_summary">手动刷新 %1$s · %2$s</string>
+    <string name="timetable_auto_summary">自动刷新 %1$s · %2$s</string>
+    <string name="timetable_auto_not_started">本次会话暂无首页自动刷新记录</string>
+    <string name="timetable_auto_running">正在自动刷新课表…</string>
+    <string name="timetable_auto_completed">已完成，有变更时请查看待确认项</string>
+    <string name="timetable_auto_failed">未完成，可点刷新检查课表</string>
+    <string name="timetable_auto_skipped">已有同步任务，本次已跳过</string>
+    <string name="timetable_check_pending">有课表变更待确认</string>
+    <string name="timetable_check_observing">教务暂时少了课次，已保留原课，等待后续核实</string>
+    <string name="timetable_check_baseline">首次记录教务课表，暂时没有历史数据可比对</string>
+    <string name="timetable_check_no_pending">已检查本学期课表，暂无待确认变更</string>
+    <string name="timetable_check_scope">请切换到本学期的教务课表再检查</string>
+    <string name="timetable_check_batch">其他课表有整批变更待确认，请先处理后再检查</string>
+    <string name="timetable_check_owner">当前登录信息与课表归属不匹配，已保留原表。请使用原教务账号和登录方式</string>
+    <string name="timetable_owner_missing">旧课表缺少可核实的导入记录，无法恢复关联，已保留原表</string>
+    <string name="timetable_owner_conflict">课表有多份归属记录，已保留原表。请核对原教务账号，确认可以覆盖后重新导入本学期课表</string>
+    <string name="timetable_owner_changed">登录状态或课表记录已变化，已保留原表，请重新检查</string>
+    <string name="timetable_recovery_title">恢复旧课表关联？</string>
+    <string name="timetable_recovery_body">已核实「%1$s」与当前深圳教务学号一致。恢复后会重新检查课表，课程变更仍需单独确认。</string>
+    <string name="timetable_recovery_confirm">恢复并检查</string>
+    <string name="timetable_recovery_cancel">暂不恢复</string>
+    <string name="timetable_recovery_cancelled">未恢复关联，已保留原课表</string>
+    <string name="timetable_check_login">请登录教务后再检查课表</string>
+    <string name="timetable_check_denied">教务接口拒绝访问（403），已保留原课表</string>
+    <string name="timetable_check_busy">课表正在同步，请稍后查看</string>
+    <string name="timetable_check_failed">未完成课表检查，已保留原课表，请稍后重试</string>
+</resources>

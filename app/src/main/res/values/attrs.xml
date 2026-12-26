@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="menu_edit_event" type="id" />
+    <item name="menu_delete_event" type="id" />
+
+    <!-- ========================================== -->
+    <!-- Material 3 自定义属性映射                    -->
+    <!-- 为了兼容现有布局，保留属性名，指向标准色值     -->
+    <!-- ========================================== -->
+
+    <!-- 文本颜色 -->
+    <attr name="textColorPrimary" format="color" />
+    <attr name="textColorSecondary" format="color" />
+
+    <!-- 背景颜色 -->
+    <attr name="backgroundColorBottom" format="color" />
+    <attr name="backgroundColorBottomAsTint" format="color" />
+    <attr name="backgroundColorSecond" format="color" />
+    <attr name="backgroundColorBar" format="color" />
+    <attr name="backgroundColorSecondAsTint" format="color" />
+
+    <!-- 图标/控件颜色 -->
+    <attr name="backgroundIconColorBottom" format="color" />
+    <attr name="colorPrimaryDisabled" format="color" />
+    <attr name="colorControlDisabled" format="color" />
+
+    <!-- 品牌扩展色 -->
+    <attr name="colorFade" format="color" />
+
+    <!-- ========================================== -->
+    <!-- 自定义控件属性                               -->
+    <!-- ========================================== -->
+
+    <!-- ========================================== -->
+    <!-- Widget 属性                                  -->
+    <!-- ========================================== -->
+    <declare-styleable name="AppWidgetAttrs">
+        <attr name="appWidgetPadding" format="dimension" />
+        <attr name="appWidgetInnerRadius" format="dimension" />
+        <attr name="appWidgetRadius" format="dimension" />
+    </declare-styleable>
+</resources>

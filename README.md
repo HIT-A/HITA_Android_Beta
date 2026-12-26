@@ -1,47 +1,55 @@
-# HITA Android 公测计划
+# HITA Android 公测开发规范
 
-这里提供 HITA Android 公测版（Beta）和候选版（RC）的安装包与更新说明。开发和问题跟踪集中在 [Android 主仓库](https://github.com/HIT-A/HITA_Android)。
+`HIT-A/HITA_Android_Beta` 的 `main` 同时维护 Android 公测源码和分发配置。根目录的 [update.json](update.json) 是客户端读取的推荐清单。源码合入和开放推荐分两次提交，便于确认哪份代码构建了用户收到的 APK。
 
-[下载最新正式版](https://github.com/HIT-A/HITA_Android/releases/latest) · [查看公测发布记录](https://github.com/HIT-A/HITA_Android_Beta/releases) · [反馈问题](https://github.com/HIT-A/HITA_Android/issues)
+## 环境与构建
 
-## 参与公测
+使用 JDK 21、Android SDK Platform 35 和 36、Build Tools 36.0.0、Python 3.10+。通过仓库内的 Gradle Wrapper 构建。Windows 使用 `gradlew.bat`，Android SDK 路径写在本机 `local.properties`。
 
-**HITA 3.3.5 尚未接入公测更新。** 在 GitHub 上关注本仓库不会改变应用内的更新设置。公测通道开放后，我们会在正式版更新说明中公布加入方式。
-
-请在[公测发布页](https://github.com/HIT-A/HITA_Android_Beta/releases)查看可用版本。如果列表为空，请继续使用正式版。
-
-| 版本 | 适用场景 |
-| --- | --- |
-| 正式版（Stable） | 日常使用，建议优先安装 |
-| 公测版（Beta） | 提前体验新功能，帮助复现和验证问题 |
-| 候选版（RC） | 正式发布前的最后一轮验证 |
-
-## 安装前请留意
-
-- 公测包可能影响课表、提醒和教务查询。安装前请备份重要的本地数据，考试或选课期间建议继续使用正式版。
-- 请先阅读对应发布记录中的已知问题、升级条件和安装说明。用于覆盖升级的公测包会使用现有应用的数据，无法与同包名的正式版并排安装。
-- 停止接收公测更新后，已安装的版本会继续保留。请等兼容且构建号更高的正式版发布后再覆盖升级。不要为了降级卸载应用，以免丢失本地课表和个人日程。
-- 开发者诊断包使用独立包名，不在这里分发。
-
-## 反馈问题
-
-请先在 [主仓库 Issues](https://github.com/HIT-A/HITA_Android/issues) 搜索相似反馈。如果需要新建问题，可以复制下面的模板。
-
-```text
-应用版本与构建标识：
-手机型号与 Android 版本：
-校区、学生类型和登录方式（仅教务问题需要）：
-复现步骤：
-预期结果：
-实际表现：
+```bash
+git clone https://github.com/HIT-A/HITA_Android_Beta.git
+cd HITA_Android_Beta
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest :timetable-core:test
+python -B -m unittest discover -v
 ```
 
-反馈内容对外公开。截图和日志请先脱敏，遮住姓名、学号、二维码、网址参数和个人课表等信息。请勿上传密码、验证码、Cookie 或令牌。
+诊断包使用 `cn.limpu.hita.diag`。签名文件、私有 SDK、账号凭据和本地配置不得入库。依赖配置和设备测试见 [Android 开发指南](README_DEV.md)。
 
-## 维护者资料
+## 目录与职责
 
-[公测更新清单](update.json) · [字段说明与停发规则](docs/manifest.md) · [JSON Schema](docs/update.schema.json)
+| 路径 | 职责 |
+| --- | --- |
+| `app/` | Android 界面、业务逻辑、教务数据源和本地数据库 |
+| `component/`、`style/`、`hitauser/` | 公共组件、样式和用户模块 |
+| `timetable-core/` | 纯 Kotlin 的课表分享、比较逻辑，保持独立于 Android |
+| `scripts/` | Android 工程检查与 CI 脚本 |
+| `tools/`、`tests/` | 公测分发校验、候选清单生成及回归测试 |
 
-在仓库根目录运行 `python -m tools.check_manifest` 可以离线检查清单。详细用法见[本地检查](docs/manifest.md#本地检查)。准备公测时按[预发布核验流程](docs/release.md)生成候选清单，其中包含 [APK 离线验收](docs/apk.md)。
+## 提交与评审
 
-[仓库检查与发版演练](docs/checks.md) · [发布前清单](docs/checks.md#发布前核对) · [紧急停发](docs/checks.md#紧急停发)
+1. 从最新 `main` 切出 `feat/*`、`fix/*` 或 `chore/*` 短期分支。每个 PR 聚焦一项改动，合并后清理临时分支。
+2. 使用 Conventional Commits。PR 说明影响模块、复现步骤、验证结果和未覆盖场景。涉及数据库变更时附迁移与升级测试。
+3. 教务改动注明校区、培养层次和接口类型。用合成数据复测，提交前移除真实课表、账号、请求头和设备日志。
+4. 新增或替换图片、字体等二进制资源时同步审查 [资源摘要清单](tools/android_resources.json)。不要提交安装包、构建目录或签名材料。
+
+## 合入检查
+
+在完整克隆中执行。Android 检查以目标分支为基线，公测检查核对 Git 索引、分发清单及其历史。新增推荐还需要提供 Android Build Tools 路径。
+
+```bash
+git fetch origin
+python -B scripts/check_repository.py --base-ref origin/main
+python -B -m tools.check_manifest
+python -B -m tools.check_source --revision HEAD
+python -B -m tools.check_repository --base "$(git rev-parse origin/main)" --build-tools "$ANDROID_HOME/build-tools/36.0.0"
+```
+
+## 公测发布顺序
+
+1. 合入源码并固定构建提交。使用唯一的 `3.x.y-beta.N` 或 `3.x.y-rc.N` 版本名，构建号高于已发布的正式版和公测版。
+2. 从该提交构建、签名并验证 APK。新预发布标签指向构建提交，附件包含版本化 APK 和 `SHA256SUMS.txt`。镜像同步后比对 SHA-256。
+3. 核对签名、版本、安装包摘要和升级路径。以构建提交的完整 SHA 填写 `sourceCommit`，单独提交 `update.json`。合并后复核远端推荐。
+4. 暂停推荐时将 `enabled` 设为 `false`、`release` 设为 `null`。保留已发布标签和历史附件。
+
+[发布流程](docs/release.md) · [清单协议](docs/manifest.md) · [APK 校验](docs/apk.md) · [CI 与停发检查](docs/checks.md)

@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import subprocess
@@ -35,6 +36,25 @@ class RepositoryTest(unittest.TestCase):
                 with self.assertRaises(InvalidRelease) as err:
                     gate.check_file("docs/notes.md", b"100644", "unused")
                 self.assertNotIn("dummy-value", str(err.exception))
+
+    def test_pins_cannot_authorize_arbitrary_paths_or_formats(self):
+        for name in ["app/debug/app.apk", "lib/payload.jar", "app/src/main/res/raw/foreign.bks",
+                     "app/src/main/res/../secret.ttf", "tools/data.png", "secrets.key", "docs/foo.md"]:
+            with self.subTest(name=name), self.assertRaises(InvalidRelease):
+                gate.resource_pins(json.dumps({name: "a" * 64}).encode())
+        path = "app/src/main/res/drawable/icon.png"
+        with self.assertRaises(InvalidRelease):
+            gate.resource_pins(json.dumps({path: "not-a-digest"}).encode())
+        for data in (b"PK\x03\x04payload", b"plain text", b"\x89PNG\r\n\x1a\nkeyPassword=dummy"):
+            with patch.object(gate, "blob", return_value=data), self.assertRaises(InvalidRelease):
+                gate.check_file(path, b"100644", "unused", expected=hashlib.sha256(data).hexdigest())
+
+    def test_listed_resources_cannot_be_executable_or_symlinks(self):
+        data = b"wOF2\x00sample"
+        name = "app/src/main/assets/blog/katex/fonts/example.woff2"
+        for mode in [b"100755", b"120000", b"160000"]:
+            with patch.object(gate, "blob", return_value=data), self.assertRaises(InvalidRelease):
+                gate.check_file(name, mode, "unused", expected=hashlib.sha256(data).hexdigest())
 
     def test_stable_code_and_explicit_higher_floor_both_apply(self):
         release = validate(candidate())
@@ -123,6 +143,47 @@ class RehearsalTest(unittest.TestCase):
         self.commit(paused())
         self.run_gate(active, success=True)
         self.verify.assert_called_once()
+
+    def test_android_resources_are_pinned_to_index_bytes_and_path(self):
+        font = "app/src/main/res/font/example.ttf"
+        data = b"\x00\x01\x00\x00" + b"x" * gate.TEXT_LIMIT
+        (self.root / font).parent.mkdir(parents=True)
+        (self.root / font).write_bytes(data)
+        pins = self.root / gate.RESOURCES
+        pins.parent.mkdir()
+        pins.write_text(json.dumps({font: hashlib.sha256(data).hexdigest()}), encoding="utf-8")
+        self.git("add", "--", font, gate.RESOURCES)
+        self.assertEqual(3, gate.check_index())
+
+        # 暂存区字体被替换，再把工作区改回原样。检查必须看出暂存的改动。
+        (self.root / font).write_bytes(data + b"changed")
+        self.git("add", "--", font)
+        (self.root / font).write_bytes(data)
+        with self.assertRaisesRegex(InvalidRelease, "SHA-256"):
+            gate.check_index()
+
+        # 改动清单但不暂存，仍按原摘要检查。
+        self.git("add", "--", font)
+        pins.write_text("{}", encoding="utf-8")
+        self.assertEqual(3, gate.check_index())
+        self.git("add", "--", gate.RESOURCES)
+        with self.assertRaises(InvalidRelease):
+            gate.check_index()
+
+    def test_unlisted_binary_and_large_text_stay_blocked(self):
+        path = self.root / "test.txt"
+        for data in [b"wOF2\x00sample", b"x" * (gate.TEXT_LIMIT + 1)]:
+            path.write_bytes(data)
+            self.git("add", "--", "test.txt")
+            with self.assertRaisesRegex(InvalidRelease, "test.txt"):
+                gate.check_index()
+
+    def test_staged_manifest_is_checked_even_when_worktree_is_paused(self):
+        path = self.root / "update.json"
+        path.write_text("{}", encoding="utf-8")
+        self.git("add", "--", "update.json")
+        path.write_text(json.dumps(paused()), encoding="utf-8")
+        self.run_gate(self.git("rev-parse", "HEAD"), success=False)
 
     def test_forced_add_is_rejected_even_while_paused(self):
         (self.root / "test.APK").write_bytes(b"dummy")

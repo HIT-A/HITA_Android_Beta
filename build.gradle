@@ -1,0 +1,53 @@
+plugins {
+    alias(libs.plugins.androidApplication) apply false
+    alias(libs.plugins.androidLibrary) apply false
+    alias(libs.plugins.androidTest) apply false
+    alias(libs.plugins.kotlinAndroid) apply false
+    alias(libs.plugins.kotlinJvm) apply false
+    alias(libs.plugins.kotlinKapt) apply false
+    alias(libs.plugins.kotlinCompose) apply false
+    alias(libs.plugins.hiltAndroid) apply false
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.buildDir
+}
+
+// Preserve Java 8 bytecode compatibility while Gradle runs on JDK 21.
+allprojects {
+    tasks.withType(JavaCompile).configureEach {
+        sourceCompatibility = "1.8"
+        targetCompatibility = "1.8"
+    }
+}
+
+// Fix for KAPT with JDK 16+
+allprojects {
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions {
+            jvmTarget = "1.8"
+            freeCompilerArgs += [
+                "-Xjvm-default=all"
+            ]
+        }
+    }
+    
+    // Configure KAPT JVM arguments for JDK 16+
+    plugins.withId('org.jetbrains.kotlin.kapt') {
+        kapt {
+            javacOptions {
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED")
+                option("--add-exports", "jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED")
+            }
+        }
+    }
+}

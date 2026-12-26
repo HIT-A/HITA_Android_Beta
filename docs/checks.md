@@ -2,6 +2,10 @@
 
 [Beta distribution checks](../.github/workflows/verify-beta.yml) 检查目标为 `main` 的 PR 和合并后推送到 `main` 的提交。它仅申请仓库内容读取权限，不需要签名私钥，不创建 Release、不上传文件、不修改推荐状态。维护者仍需审核 PR。检查本身不设置分支保护规则。
 
+公测检查会先读取完整 Git 历史，确认启用清单中的 `sourceCommit` 可从候选提交追溯，且该提交的 `app/build.gradle` 版本名和默认构建号与清单一致。检查器只读取 Git 文件，无法证明 APK 一定由该提交构建，发布前仍须保留并核对构建记录。
+
+[Android CI](../.github/workflows/android-ci.yml) 对源码、构建、资源等变更执行工程检查、JVM 测试、诊断包构建和模拟器测试。只改清单、指定的 Python 分发脚本及其测试等文件时跳过 Android 工作流，分发检查照常执行。
+
 ## 哪些变化需要下载
 
 | 变更 | 检查方式 |
@@ -14,7 +18,7 @@
 
 [仓库检查脚本](../tools/check_repository.py)中的 `STABLE_CODE` 当前取自正式版 3.3.5 的 `2026121601`。正式版更新时请根据真实构建记录同步提高此下限。公测仓库无法自行得知所有已发布但未进入推荐清单的构建，发版前仍要核对两渠道的历史最高值。
 
-文件检查扫描 Git 索引中的文件名、类型和内容，拦截常见安装包、签名材料、私钥标记、明文签名配置、符号链接、子模块和二进制文件。仓库内仅保留不超过 1 MiB 的 UTF-8 文本。检查无法撤回已推送的数据，请在本地先复核暂存区。发现真实私钥泄露时，停止分发并立即联系签名负责人，不要在公开报告粘贴密钥或日志原文。
+文件检查读取 Git 索引，拒绝安装包、签名材料、私钥标记、明文签名配置、符号链接和子模块。普通文件限 1 MiB 以内 UTF-8 文本。Android 图片、字体、Gradle Wrapper JAR 和客户端信任库仅限检查脚本指定的路径、格式及大小，并按 [资源清单](../tools/android_resources.json) 逐项比对 SHA-256。更新资源时复查来源和内容，计算文件 SHA-256，可使用 `sha256sum 文件路径` 或 PowerShell 的 `Get-FileHash -Algorithm SHA256`，同时提交资源和清单。检查无法撤回已推送的数据，请在本地先复核暂存区。发现真实私钥泄露时，停止分发并立即联系签名负责人，不要在公开报告粘贴密钥或日志原文。
 
 ## 本地演练
 
@@ -32,6 +36,7 @@ python -B -m unittest tests.test_repository.RehearsalTest tests.test_public_rele
 ```powershell
 Test-Json -LiteralPath ./update.json -SchemaFile ./docs/update.schema.json -ErrorAction Stop
 python -B -m tools.check_manifest
+python -B -m tools.check_source --revision HEAD
 ```
 
 在提交前使用 `python -B -m tools.check_repository` 复核暂存文件及当前清单。本地默认与 `HEAD` 比较，已提交的改动请使用 `--base` 指定改动前的 40 位主分支提交 ID。新推荐还需提供 `--build-tools` 和真实的 `--after-code`。
@@ -48,7 +53,7 @@ python -B -m tools.check_manifest
 python -B -m tools.check_release dist/candidate.json --after-code 2026121601 --build-tools "/path/to/Android/Sdk/build-tools/36.0.0"
 ```
 
-遇到 GitHub 限流、找不到公开预发布、签名不符或下载不完整时，应保留原推荐并排查原因。公开记录中的时间、摘要和附件须与清单一致。源码提交 ID 由维护者从构建记录中确认，工具只核对格式。
+遇到 GitHub 限流、找不到公开预发布、签名不符或下载不完整时，应保留原推荐并排查原因。公开记录中的时间、摘要和附件须与清单一致。维护者需核对构建记录中的源码提交 ID，并在提交推荐前运行 `python -B -m tools.check_source dist/candidate.json --revision HEAD`。
 
 ## 紧急停发
 

@@ -1,4 +1,36 @@
-# 安装包和校验文件只作为 Release 附件上传
+# Local configuration, credentials and private dependencies
+local.properties
+keystore.properties
+signing.properties
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pkcs12
+*.pk8
+*.key
+*.pem
+/app/libs/*.aar
+
+# IDEs, build products, distributions
+*.iml
+.gradle/
+.kotlin/
+.idea/
+.DS_Store
+.worktrees/
+.claude/
+.omp/RULES.md
+/.agents/
+build/
+/release/
+/app/release/
+/app/debug/
+/captures/
+.externalNativeBuild/
+.cxx/
 *.apk
 *.apk.*
 *.aab
@@ -6,21 +38,17 @@
 *.idsig
 SHA256SUMS.txt
 /dist/
+**/*-sources.jar
 
-# 本地环境、签名材料和 Python 缓存
-local.properties
-keystore.properties
-*.jks
-*.keystore
-*.p12
-*.pfx
-*.pkcs12
-*.pk8
-signing.properties
-*.key
-*.pem
-.env
-.env.*
+# Local Python and runtime files
 .venv/
 __pycache__/
 *.py[cod]
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+/docs/AI_LEARNING_BRANCH_PLAN.md
+/docs/EAS_DAO_REVIEW_ARCHIVE.md

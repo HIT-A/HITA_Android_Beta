@@ -1,0 +1,290 @@
+package cn.limpu.hita.data.repository
+
+import android.app.Application
+import androidx.annotation.WorkerThread
+import cn.limpu.hita.data.AppDatabase
+import cn.limpu.hita.data.model.timetable.EventItem
+import cn.limpu.hita.data.model.timetable.TermSubject
+import cn.limpu.hita.data.model.timetable.Timetable
+import cn.limpu.hita.data.source.preference.EasPreferenceSource
+import cn.limpu.hita.utils.ColorTools
+import cn.limpu.hita.utils.CourseNameUtils
+import java.sql.Timestamp
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * 课表源数据的用户决策应用层。
+ *
+ * 职责边界：
+ * - [EASRepository] 负责"拉取 → 生成 → 按 [TimetableRefreshMergePolicy] 合并"的自动刷新链路；
+ * - 本类负责"用户对挂起数据做出决策后的落库"：采用某门课的源端版本、删除某门课、
+ *   或整批采用挂起的源端数据。课程与教务版本在同一个 Room 事务中提交。
+ *
+ * 与自动刷新解耦：这里只处理用户在课表变更详情里显式确认过的数据。
+ */
+@Singleton
+class TimetableSourceApplier internal constructor(
+    application: Application,
+    private val easPreferenceSource: EasPreferenceSource,
+    private val changeStore: TimetableChangeStore,
+    private val timetableMutationLock: TimetableMutationLock,
+    private val database: AppDatabase,
+) {
+    @Inject constructor(
+        application: Application,
+        easPreferenceSource: EasPreferenceSource,
+        changeStore: TimetableChangeStore,
+        timetableMutationLock: TimetableMutationLock,
+    ) : this(application, easPreferenceSource, changeStore, timetableMutationLock,
+        AppDatabase.getDatabase(application))
+
+    private val appContext = application.applicationContext
+    private val eventItemDao = database.eventItemDao()
+    private val timetableDao = database.timetableDao()
+    private val subjectDao = database.subjectDao()
+    private val snapshotStore = TimetableSnapshotStore(appContext, database)
+    private val recovery = TimetableChangeRecovery(
+        application, database, changeStore, snapshotStore, timetableMutationLock
+    )
+
+    /** 采用某门待确认课程的源端版本（源端整门缺失时即删除本地该课）。 */
+    fun adoptCourse(termId: String, courseKey: String) {
+        recovery.commit {
+            // 在锁内重读。刷新若已确认该课回归并清掉决策，这里必须放弃删除。
+            val item = changeStore.currentState().decisions.firstOrNull {
+                it.termId == termId && it.courseKey == courseKey
+            } ?: error("待确认项不存在或已处理")
+            applyCourseDecision(item)
+            changeStore.consumeDecision(termId, courseKey)
+        }
+    }
+
+    /** 继续保留某门待确认课程：保留本地，并重置观察窗口。 */
+    fun dismissCourse(termId: String, courseKey: String) {
+        timetableMutationLock.exclusive {
+            changeStore.edit {
+                changeStore.consumeDecision(termId, courseKey)
+                changeStore.resetVeto(termId, courseKey)
+            }
+        }
+    }
+
+    /** 采用整批挂起的源端数据：全量替换当前课表。 */
+    fun adoptHeldBatch(expected: TimetableHeldBatch? = null) {
+        recovery.commit {
+            val batch = checkedBatch(expected)
+            applyHeldBatch(batch)
+            if (!batch.ownerKey.isNullOrBlank()) SourceTimetableStore(database).save(batch.ownerKey, batch.timetableId,
+                SourceTimetableState(accepted = batch.courses, observed = batch.courses))
+            changeStore.consumeHeldBatch()
+        }
+    }
+
+    /** 持锁后重新核对，旧弹窗不能采纳或丢弃其他课表、新批次或新账号的数据。 */
+    private fun checkedBatch(expected: TimetableHeldBatch?): TimetableHeldBatch {
+        val batch = changeStore.currentState().heldBatch ?: error("没有待处理的课表源数据")
+        verifySelectedSource(batch.timetableId, batch.ownerKey)
+        if (!batch.ownerKey.isNullOrBlank()) {
+            check(batch.ownerKey == easPreferenceSource.teachingOwner.current)
+        }
+        if (expected != null) {
+            check(batch.ownerKey == expected.ownerKey && batch.timetableId == expected.timetableId &&
+                batch.termId == expected.termId && batch.promptKey() == expected.promptKey())
+        }
+        return batch
+    }
+
+    // 已打开的旧弹窗也必须服从后续手动导入所确认的来源。
+    private fun verifySelectedSource(table: String, owner: String?) {
+        val selected = changeStore.currentState().syncOwners[table] ?: return
+        val dao = database.timetableVersionDao()
+        check(selected == owner && selected == easPreferenceSource.teachingOwner.current &&
+            changeStore.confirmedSource(table, dao.removalOwners(table)) == selected &&
+            selected in dao.sourceOwners(table)) { "课表来源已变化，请重新检查" }
+    }
+
+    /** 保留当前课表：丢弃整批挂起的源端数据，并为缺失课建立 veto 追踪避免反复询问。 */
+    fun dismissHeldBatch(expected: TimetableHeldBatch) {
+        timetableMutationLock.exclusive {
+            changeStore.edit {
+                val batch = checkedBatch(expected)
+                changeStore.consumeHeldBatch()
+                changeStore.trackHeldBatchMissing(
+                    batch.termId,
+                    batch.unmatchedLocal,
+                    System.currentTimeMillis()
+                )
+            }
+        }
+    }
+
+    /**
+     * 用户对时间/地点/教师/新增课的多选确认。
+     * [adopted] 为勾选采纳的指纹；[remember] 为忽略且要求记住的指纹。
+     * 所有课表同一事务落库，提交成功后才清除待确认项、记住忽略；失败时两者原样保留可重试。
+     */
+    fun applyPendingConfirmations(adopted: Set<String>, remember: Collection<String>) {
+        recovery.commit {
+            val state = changeStore.currentState()
+            val handled = adopted + remember
+            val updates = state.pendingUpdates.filter { update -> update.rows.any { it.fingerprint in handled } }
+            if (updates.isNotEmpty()) {
+                updates.forEach { verifySelectedSource(it.timetableId, it.ownerKey) }
+                val sources = SourceTimetableStore(database)
+                val owner = easPreferenceSource.teachingOwner.current
+                val ignored = changeStore.ignoredFingerprints()
+                val revised = sources.recheckPending(updates, owner, ignored)
+                if (revised.isNotEmpty()) {
+                    // 旧弹窗的选择不能授权另一组调整。整批留待用户核对，已撤回的变更直接消除。
+                    changeStore.recordPendingUpdates(state.pendingUpdates.mapNotNull { revised.getOrDefault(it, it) })
+                    return@commit
+                }
+                for ((timetableId, group) in updates.groupBy { it.timetableId }) {
+                    val selected = group.filter { update -> update.rows.any { it.fingerprint in adopted } }
+                    if (selected.isNotEmpty()) applyPendingGroup(timetableId, selected, adopted)
+                }
+                sources.resolve(updates, handled, remember.toSet() - adopted, owner, ignored)
+                changeStore.consumePendingRows(state.pendingRevision, handled)
+            }
+            val occurrences = updates.filter { !it.ownerKey.isNullOrBlank() }.flatMap { it.rows }
+                .filter { it.isOccurrenceChange() }.mapTo(hashSetOf()) { it.fingerprint }
+            changeStore.rememberIgnored(remember.filterNot { it in occurrences })
+        }
+    }
+
+    @WorkerThread
+    private fun applyPendingGroup(
+        timetableId: String,
+        updates: List<PendingCourseUpdate>,
+        adopted: Set<String>,
+    ) {
+        val timetable = timetableDao.getTimetableByIdSync(timetableId) ?: return
+        TimetableVersionStore.forApplication(appContext as Application, database).protectPersonalSubjects(
+            timetable.id, updates.mapTo(hashSetOf()) { it.subjectId })
+        val localSubjects = subjectDao.getSubjectsSync(timetable.id).associateBy { it.id }
+        var maxTo = timetable.endTime.time
+        for (update in updates) {
+            if (update.rows.none { it.fingerprint in adopted }) continue
+            if (!update.ownerKey.isNullOrBlank()) check(update.ownerKey == easPreferenceSource.teachingOwner.current)
+            val currentLessons = eventItemDao.versionClasses(timetable.id).filter { it.isTeachingCourse() }
+                .filter { it.subjectId == update.subjectId }.map { it.toMergeLesson(timetable.startTime.time) }
+            // 新课分次确认时，提醒里的 local 仍为空，前一次已采纳的课次却已经落库。
+            val actual = (update.local ?: update.incoming).copy(subjectId = update.subjectId, lessons = currentLessons)
+            val patched = CourseChangeConfirm.applyRows(
+                local = if (update.rows.any { it.isOccurrenceChange() }) actual else update.local,
+                incoming = update.incoming,
+                adopted = adopted,
+                rows = update.rows,
+            ) ?: continue
+            val existing = localSubjects[patched.subjectId]
+            val subject = existing ?: TermSubject().apply {
+                this.id = patched.subjectId
+                this.timetableId = timetable.id
+                color = ColorTools.colorForName(CourseNameUtils.normalize(patched.name) ?: patched.name)
+            }
+            subject.name = patched.name
+            subject.timetableId = timetable.id
+            if (!patched.code.isNullOrBlank()) subject.code = patched.code
+            eventItemDao.deleteImportedClassesFromSubjectsSync(timetable.id, listOf(subject.id))
+            subjectDao.saveSubjectsSync(listOf(subject))
+            val events = patched.lessons.map { it.toEventItem(subject.id, timetable.id) }
+            eventItemDao.saveEvents(events)
+            maxTo = maxOf(maxTo, events.maxOfOrNull { it.to.time } ?: 0L)
+        }
+        timetable.endTime = Timestamp(maxTo)
+        timetableDao.saveTimetableSync(timetable)
+    }
+
+    @WorkerThread
+    private fun applyCourseDecision(item: TimetableDecisionItem) {
+        val timetable = timetableDao.getTimetableByIdSync(item.timetableId)
+            ?: error("课表不存在")
+
+        TimetableVersionStore.forApplication(appContext as Application, database).protectPersonalSubjects(
+            timetable.id, setOf(item.subjectId))
+        val incoming = item.incoming
+        if (incoming == null) {
+            // 用户确认该课真实取消：仅删除教务导入课次，资料保留个人配色
+            eventItemDao.deleteImportedClassesFromSubjectsSync(timetable.id, listOf(item.subjectId))
+            // Keep the source profile so personal colors survive disappearance and restoration.
+            return
+        }
+        val localSubject = subjectDao.getSubjectsSync(timetable.id)
+            .firstOrNull { it.id == item.subjectId }
+        val subject = localSubject ?: TermSubject().apply {
+            id = incoming.subjectId
+            timetableId = timetable.id
+            color = ColorTools.colorForName(CourseNameUtils.normalize(incoming.name) ?: incoming.name)
+        }
+        subject.name = incoming.name
+        subject.timetableId = timetable.id
+        if (!incoming.code.isNullOrBlank()) subject.code = incoming.code
+        eventItemDao.deleteImportedClassesFromSubjectsSync(timetable.id, listOf(subject.id))
+        subjectDao.saveSubjectsSync(listOf(subject))
+        eventItemDao.saveEvents(
+            incoming.lessons.map { it.toEventItem(subject.id, timetable.id) }
+        )
+        timetable.endTime = Timestamp(
+            maxOf(timetable.endTime.time, incoming.lessons.maxOfOrNull { it.toMillis } ?: 0L)
+        )
+        timetableDao.saveTimetableSync(timetable)
+    }
+
+    @WorkerThread
+    private fun applyHeldBatch(batch: TimetableHeldBatch) {
+        val timetable = timetableDao.getTimetableByIdSync(batch.timetableId)
+            ?: error("课表不存在")
+
+        TimetableVersionStore.forApplication(appContext as Application, database).protectPersonalSubjects(
+            timetable.id, batch.courses.mapTo(hashSetOf()) { it.subjectId })
+        val localSubjects = subjectDao.getSubjectsSync(timetable.id).associateBy { it.id }
+        val subjects = batch.courses.map { course ->
+            val existing = localSubjects[course.subjectId]
+            if (existing != null) {
+                existing.name = course.name
+                if (!course.code.isNullOrBlank()) existing.code = course.code
+                existing
+            } else {
+                TermSubject().apply {
+                    id = course.subjectId
+                    name = course.name
+                    timetableId = timetable.id
+                    code = course.code
+                    color = ColorTools.colorForName(
+                        CourseNameUtils.normalize(course.name) ?: course.name
+                    )
+                }
+            }
+        }
+        val events = batch.courses.flatMap { course ->
+            course.lessons.map { it.toEventItem(course.subjectId, timetable.id) }
+        }
+        eventItemDao.deleteCourseFromTimetable(timetable.id)
+        subjectDao.saveSubjectsSync(subjects)
+        eventItemDao.saveEvents(events)
+        timetable.code = batch.timetableCode
+        timetable.startTime = Timestamp(batch.startMillis)
+        timetable.scheduleStructure = batch.schedule
+        timetable.endTime = Timestamp(events.maxOfOrNull { it.to.time } ?: batch.startMillis)
+        timetableDao.saveTimetableSync(timetable)
+        // 本地已被源端整体替换：该学期的 veto 记忆与待确认项作废
+        changeStore.clearTerm(batch.termId)
+    }
+
+    private fun MergeLesson.toEventItem(subjectId: String, timetableId: String): EventItem {
+        return EventItem().apply {
+            type = EventItem.TYPE.CLASS
+            source = EventItem.SOURCE_EAS_IMPORT
+            name = this@toEventItem.name
+            place = this@toEventItem.place
+            teacher = this@toEventItem.teacher
+            this.subjectId = subjectId
+            this.timetableId = timetableId
+            from = Timestamp(this@toEventItem.fromMillis)
+            to = Timestamp(this@toEventItem.toMillis)
+            fromNumber = this@toEventItem.fromNumber
+            lastNumber = this@toEventItem.lastNumber
+        }
+    }
+}
