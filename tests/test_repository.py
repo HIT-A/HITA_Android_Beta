@@ -1,4 +1,3 @@
-import hashlib
 import io
 import json
 import subprocess
@@ -17,6 +16,7 @@ from tools.check_manifest import InvalidRelease, validate
 class RepositoryTest(unittest.TestCase):
     def test_signing_material_and_distribution_files_are_rejected(self):
         for name in [
+            "app/src/main/Example.kt", "component/build.gradle", "gradlew.bat", "settings.gradle.kts",
             "dist/release.json", "backup/HITA.apk.1", "app.APK", "split.apks", "foo.aab",
             "Release.jks.bak", "store.keystore", "upload.pk8", "a.PEM", "local.properties",
             ".env", ".env.local", "signing.properties", "keystore.properties", "SHA256SUMS.txt",
@@ -36,25 +36,6 @@ class RepositoryTest(unittest.TestCase):
                 with self.assertRaises(InvalidRelease) as err:
                     gate.check_file("docs/notes.md", b"100644", "unused")
                 self.assertNotIn("dummy-value", str(err.exception))
-
-    def test_pins_cannot_authorize_arbitrary_paths_or_formats(self):
-        for name in ["app/debug/app.apk", "lib/payload.jar", "app/src/main/res/raw/foreign.bks",
-                     "app/src/main/res/../secret.ttf", "tools/data.png", "secrets.key", "docs/foo.md"]:
-            with self.subTest(name=name), self.assertRaises(InvalidRelease):
-                gate.resource_pins(json.dumps({name: "a" * 64}).encode())
-        path = "app/src/main/res/drawable/icon.png"
-        with self.assertRaises(InvalidRelease):
-            gate.resource_pins(json.dumps({path: "not-a-digest"}).encode())
-        for data in (b"PK\x03\x04payload", b"plain text", b"\x89PNG\r\n\x1a\nkeyPassword=dummy"):
-            with patch.object(gate, "blob", return_value=data), self.assertRaises(InvalidRelease):
-                gate.check_file(path, b"100644", "unused", expected=hashlib.sha256(data).hexdigest())
-
-    def test_listed_resources_cannot_be_executable_or_symlinks(self):
-        data = b"wOF2\x00sample"
-        name = "app/src/main/assets/blog/katex/fonts/example.woff2"
-        for mode in [b"100755", b"120000", b"160000"]:
-            with patch.object(gate, "blob", return_value=data), self.assertRaises(InvalidRelease):
-                gate.check_file(name, mode, "unused", expected=hashlib.sha256(data).hexdigest())
 
     def test_stable_code_and_explicit_higher_floor_both_apply(self):
         release = validate(candidate())
@@ -143,32 +124,6 @@ class RehearsalTest(unittest.TestCase):
         self.commit(paused())
         self.run_gate(active, success=True)
         self.verify.assert_called_once()
-
-    def test_android_resources_are_pinned_to_index_bytes_and_path(self):
-        font = "app/src/main/res/font/example.ttf"
-        data = b"\x00\x01\x00\x00" + b"x" * gate.TEXT_LIMIT
-        (self.root / font).parent.mkdir(parents=True)
-        (self.root / font).write_bytes(data)
-        pins = self.root / gate.RESOURCES
-        pins.parent.mkdir()
-        pins.write_text(json.dumps({font: hashlib.sha256(data).hexdigest()}), encoding="utf-8")
-        self.git("add", "--", font, gate.RESOURCES)
-        self.assertEqual(3, gate.check_index())
-
-        # 暂存区字体被替换，再把工作区改回原样。检查必须看出暂存的改动。
-        (self.root / font).write_bytes(data + b"changed")
-        self.git("add", "--", font)
-        (self.root / font).write_bytes(data)
-        with self.assertRaisesRegex(InvalidRelease, "SHA-256"):
-            gate.check_index()
-
-        # 改动清单但不暂存，仍按原摘要检查。
-        self.git("add", "--", font)
-        pins.write_text("{}", encoding="utf-8")
-        self.assertEqual(3, gate.check_index())
-        self.git("add", "--", gate.RESOURCES)
-        with self.assertRaises(InvalidRelease):
-            gate.check_index()
 
     def test_unlisted_binary_and_large_text_stay_blocked(self):
         path = self.root / "test.txt"

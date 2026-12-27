@@ -31,7 +31,7 @@ jobs:
           }
 
       - name: Verify the recommended Android source revision
-        run: python3 -B -m tools.check_source --revision HEAD
+        run: python3 -B -m tools.check_source --fetch
 
       - name: Run offline tests and the publication rehearsal
         run: python3 -B -m unittest discover -v

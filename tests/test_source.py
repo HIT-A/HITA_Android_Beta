@@ -3,9 +3,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools.check_manifest import InvalidRelease, validate
-from tools.check_source import check_source, git
+from tools.check_source import SOURCE_REF, check_source, fetch_source, git, main
 from tests.samples import candidate
 
 
@@ -33,6 +34,30 @@ class SourceTest(unittest.TestCase):
 
     def rev(self):
         return git(self.root, "rev-parse", "HEAD").decode("ascii").strip()
+
+    def test_fetch_uses_only_source_beta_and_does_not_change_distribution_head(self):
+        git(self.root, "branch", "beta")
+        dist = self.root / "distribution"
+        dist.mkdir()
+        git(dist, "init", "-q", "-b", "main")
+        git(dist, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "distribution")
+        before = git(dist, "rev-parse", "HEAD")
+        with patch("tools.check_source.SOURCE_URL", str(self.root)):
+            self.assertEqual(SOURCE_REF, fetch_source(dist))
+        check_source(self.release, SOURCE_REF, dist)
+        with self.assertRaises(InvalidRelease):
+            check_source(self.release, "HEAD", dist)
+        self.assertEqual(before, git(dist, "rev-parse", "HEAD"))
+        self.assertFalse((dist / "app").exists())
+        self.assertEqual(b"", git(dist, "tag", "--list"))
+
+    def test_pause_works_offline(self):
+        with patch("sys.argv", ["check_source", "--fetch"]), \
+                patch("tools.check_source.load_manifest", return_value=None), \
+                patch("tools.check_source.fetch_source") as fetch:
+            self.assertEqual(0, main())
+            fetch.assert_not_called()
 
     def test_checks_source_commit_not_working_tree_or_latest_version(self):
         self.gradle.write_text("def appVersionCodeValue = 1\n", encoding="utf-8")

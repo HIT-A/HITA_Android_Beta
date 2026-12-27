@@ -1,4 +1,4 @@
-"""核对推荐清单的构建提交与 Android 版本声明。只读取 Git 对象，不运行 Gradle。"""
+"""从主仓库的 beta 历史核对公测源码和版本声明。不检出源码，不执行 Gradle。"""
 
 import argparse
 from pathlib import Path
@@ -7,6 +7,19 @@ import subprocess
 import sys
 
 from .check_manifest import DEFAULT_MANIFEST, ROOT, InvalidRelease, Release, load_manifest
+
+
+SOURCE_URL = "https://github.com/HIT-A/HITA_Android.git"
+SOURCE_REF = "refs/remotes/hita-source/beta"
+
+
+def fetch_source(root: Path = ROOT) -> str:
+    # 固定仓库和引用。禁止从清单提供的地址下载或运行客户端代码。
+    subprocess.run([
+        "git", "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
+        "--no-recurse-submodules", SOURCE_URL, f"refs/heads/beta:{SOURCE_REF}",
+    ], cwd=root, check=True, timeout=150)
+    return SOURCE_REF
 
 
 def git(root: Path, *args: str) -> bytes:
@@ -44,19 +57,21 @@ def check_source(release: Release, revision: str, root: Path = ROOT) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", nargs="?", type=Path, default=DEFAULT_MANIFEST)
-    parser.add_argument("--revision", default="HEAD", help="应包含构建提交的分支或版本")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--fetch", action="store_true", help="从主仓库读取 beta 分支")
+    source.add_argument("--revision", default=SOURCE_REF, help="离线核对已获取的源码引用")
     args = parser.parse_args()
     try:
         release = load_manifest(args.manifest)
         if release is None:
             print("已暂停推荐，跳过源码检查。")
             return 0
-        check_source(release, args.revision)
+        check_source(release, fetch_source() if args.fetch else args.revision)
     except InvalidRelease as exc:
         print(f"源码检查失败：{exc}", file=sys.stderr)
         return 1
     except (OSError, UnicodeError, subprocess.SubprocessError):
-        print("无法读取构建提交或 app/build.gradle，请核实完整历史和路径。", file=sys.stderr)
+        print("无法读取 beta 构建提交或 app/build.gradle，请检查网络及完整历史并重试 --fetch。", file=sys.stderr)
         return 1
     print(f"已核对 {release.tag} 的源码提交 {release.source_commit} 和默认版本声明。")
     return 0
